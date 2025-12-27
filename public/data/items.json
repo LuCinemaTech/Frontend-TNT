@@ -1,0 +1,1569 @@
+﻿{
+    "Weapons":  [
+                    {
+                        "name":  "Longsword",
+                        "description":  "A versatile martial weapon. Damage: 1d8 slashing (one-handed) or 1d10 slashing (two-handed). Properties: Versatile. Weight: 3 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Shortsword",
+                        "description":  "A light, finesse martial weapon. Damage: 1d6 piercing. Properties: Finesse, Light. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Dagger",
+                        "description":  "A simple melee or ranged weapon. Damage: 1d4 piercing. Properties: Finesse, Light, Thrown (range 20/60). Weight: 1 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Greatsword",
+                        "description":  "A heavy, two-handed martial weapon. Damage: 2d6 slashing. Properties: Heavy, Two-handed. Weight: 6 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Longbow",
+                        "description":  "A martial ranged weapon. Damage: 1d8 piercing. Properties: Ammunition (range 150/600), Heavy, Two-handed. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Crossbow, Light",
+                        "description":  "A simple ranged weapon. Damage: 1d8 piercing. Properties: Ammunition (range 80/320), Loading, Two-handed. Weight: 5 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Crossbow, Heavy",
+                        "description":  "A martial ranged weapon. Damage: 1d10 piercing. Properties: Ammunition (range 100/400), Heavy, Loading, Two-handed. Weight: 18 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Crossbow, Hand",
+                        "description":  "A martial ranged weapon. Damage: 1d6 piercing. Properties: Ammunition (range 30/120), Light, Loading. Weight: 3 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Battleaxe",
+                        "description":  "A versatile martial weapon. Damage: 1d8 slashing (one-handed) or 1d10 slashing (two-handed). Properties: Versatile. Weight: 4 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Greataxe",
+                        "description":  "A heavy, two-handed martial weapon. Damage: 1d12 slashing. Properties: Heavy, Two-handed. Weight: 7 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Handaxe",
+                        "description":  "A simple melee weapon. Damage: 1d6 slashing. Properties: Light, Thrown (range 20/60). Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Mace",
+                        "description":  "A simple melee weapon. Damage: 1d6 bludgeoning. Weight: 4 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Quarterstaff",
+                        "description":  "A simple, versatile melee weapon. Damage: 1d6 bludgeoning (one-handed) or 1d8 bludgeoning (two-handed). Properties: Versatile. Weight: 4 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Rapier",
+                        "description":  "A finesse martial weapon. Damage: 1d8 piercing. Properties: Finesse. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Scimitar",
+                        "description":  "A finesse martial weapon. Damage: 1d6 slashing. Properties: Finesse, Light. Weight: 3 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Shortbow",
+                        "description":  "A simple ranged weapon. Damage: 1d6 piercing. Properties: Ammunition (range 80/320), Two-handed. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Warhammer",
+                        "description":  "A versatile martial weapon. Damage: 1d8 bludgeoning (one-handed) or 1d10 bludgeoning (two-handed). Properties: Versatile. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Maul",
+                        "description":  "A heavy, two-handed martial weapon. Damage: 2d6 bludgeoning. Properties: Heavy, Two-handed. Weight: 10 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Morningstar",
+                        "description":  "A martial melee weapon. Damage: 1d8 piercing. Weight: 4 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Flail",
+                        "description":  "A martial melee weapon. Damage: 1d8 bludgeoning. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Glaive",
+                        "description":  "A heavy, two-handed martial weapon with reach. Damage: 1d10 slashing. Properties: Heavy, Reach, Two-handed. Weight: 6 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Halberd",
+                        "description":  "A heavy, two-handed martial weapon with reach. Damage: 1d10 slashing. Properties: Heavy, Reach, Two-handed. Weight: 6 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Pike",
+                        "description":  "A heavy, two-handed martial weapon with reach. Damage: 1d10 piercing. Properties: Heavy, Reach, Two-handed. Weight: 18 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Lance",
+                        "description":  "A martial melee weapon with reach. Damage: 1d12 piercing. Properties: Reach, Special. Weight: 6 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Trident",
+                        "description":  "A versatile martial weapon. Damage: 1d6 piercing (one-handed) or 1d8 piercing (two-handed). Properties: Thrown (range 20/60), Versatile. Weight: 4 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "War Pick",
+                        "description":  "A martial melee weapon. Damage: 1d8 piercing. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Whip",
+                        "description":  "A finesse martial weapon with reach. Damage: 1d4 slashing. Properties: Finesse, Reach. Weight: 3 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Blowgun",
+                        "description":  "A martial ranged weapon. Damage: 1 piercing. Properties: Ammunition (range 25/100), Loading. Weight: 1 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Club",
+                        "description":  "A simple melee weapon. Damage: 1d4 bludgeoning. Properties: Light. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Greatclub",
+                        "description":  "A simple melee weapon. Damage: 1d8 bludgeoning. Properties: Two-handed. Weight: 10 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Javelin",
+                        "description":  "A simple melee weapon. Damage: 1d6 piercing. Properties: Thrown (range 30/120). Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Light Hammer",
+                        "description":  "A simple melee weapon. Damage: 1d4 bludgeoning. Properties: Light, Thrown (range 20/60). Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Sickle",
+                        "description":  "A simple melee weapon. Damage: 1d4 slashing. Properties: Light. Weight: 2 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Spear",
+                        "description":  "A simple, versatile melee weapon. Damage: 1d6 piercing (one-handed) or 1d8 piercing (two-handed). Properties: Thrown (range 20/60), Versatile. Weight: 3 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Dart",
+                        "description":  "A simple ranged weapon. Damage: 1d4 piercing. Properties: Finesse, Thrown (range 20/60). Weight: 1/4 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Sling",
+                        "description":  "A simple ranged weapon. Damage: 1d4 bludgeoning. Properties: Ammunition (range 30/120). Weight: 0 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Net",
+                        "description":  "A martial ranged weapon. Properties: Special, Thrown (range 5/15). Weight: 3 lb.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    }
+                ],
+    "Armor":  [
+                  {
+                      "name":  "Padded Armor",
+                      "description":  "Light armor. AC: 11 + Dex modifier. Disadvantage on Stealth. Weight: 8 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Leather Armor",
+                      "description":  "Light armor. AC: 11 + Dex modifier. Weight: 10 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Studded Leather",
+                      "description":  "Light armor. AC: 12 + Dex modifier. Weight: 13 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Hide Armor",
+                      "description":  "Medium armor. AC: 12 + Dex modifier (max 2). Weight: 12 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Chain Shirt",
+                      "description":  "Medium armor. AC: 13 + Dex modifier (max 2). Weight: 20 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Scale Mail",
+                      "description":  "Medium armor. AC: 14 + Dex modifier (max 2). Disadvantage on Stealth. Weight: 45 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Breastplate",
+                      "description":  "Medium armor. AC: 14 + Dex modifier (max 2). Weight: 20 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Half Plate",
+                      "description":  "Medium armor. AC: 15 + Dex modifier (max 2). Disadvantage on Stealth. Weight: 40 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Ring Mail",
+                      "description":  "Heavy armor. AC: 14. Disadvantage on Stealth. Weight: 40 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Chain Mail",
+                      "description":  "Heavy armor. AC: 16. Disadvantage on Stealth. Strength requirement: 13. Weight: 55 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Splint Armor",
+                      "description":  "Heavy armor. AC: 17. Disadvantage on Stealth. Strength requirement: 15. Weight: 60 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Plate Armor",
+                      "description":  "Heavy armor. AC: 18. Disadvantage on Stealth. Strength requirement: 15. Weight: 65 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Shield",
+                      "description":  "Provides +2 bonus to AC. Weight: 6 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  }
+              ],
+    "Adventuring Gear":  [
+                             {
+                                 "name":  "Backpack",
+                                 "description":  "A leather backpack that can hold 1 cubic foot or 30 pounds of gear. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Bedroll",
+                                 "description":  "A simple bedroll for sleeping. Weight: 7 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Rope, Hempen (50 feet)",
+                                 "description":  "Hemp rope that can hold up to 2,000 pounds. Weight: 10 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Rope, Silk (50 feet)",
+                                 "description":  "Silk rope that can hold up to 2,000 pounds. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Torch",
+                                 "description":  "A torch burns for 1 hour, providing bright light in a 20-foot radius and dim light for an additional 20 feet. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Lantern, Hooded",
+                                 "description":  "A hooded lantern casts bright light in a 30-foot radius and dim light for an additional 30 feet. Burns oil for 6 hours. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Lantern, Bullseye",
+                                 "description":  "A bullseye lantern casts bright light in a 60-foot cone and dim light for an additional 60 feet. Burns oil for 6 hours. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Rations (1 day)",
+                                 "description":  "Dry foods suitable for extended travel. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Waterskin",
+                                 "description":  "A waterskin can hold 4 pints of liquid. Weight: 5 lb. (full).",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Pouch",
+                                 "description":  "A cloth or leather pouch that can hold up to 1/5 cubic foot or 6 pounds of gear. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Crowbar",
+                                 "description":  "Using a crowbar grants Advantage on Strength checks where leverage could help. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Grappling Hook",
+                                 "description":  "A grappling hook can secure a rope to a ledge or overhang. Weight: 4 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Tent, Two-Person",
+                                 "description":  "A simple two-person tent. Weight: 20 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Caltrops (bag of 20)",
+                                 "description":  "Scattered caltrops cover a 5-foot area. Creatures moving through the area must succeed on DC 15 Dexterity save or stop and take 1 piercing damage. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Ball Bearings (bag of 1,000)",
+                                 "description":  "Scattered ball bearings cover a 10-foot area. Creatures moving through must succeed on DC 10 Dexterity save or fall prone. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Chain (10 feet)",
+                                 "description":  "A chain has AC 19 and 10 HP. Can be burst with DC 20 Strength check. Weight: 10 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Climber\u0027s Kit",
+                                 "description":  "Includes pitons, boot tips, gloves, and a harness. Allows you to anchor yourself while climbing. Weight: 12 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Component Pouch",
+                                 "description":  "A small, watertight leather belt pouch for material components and other small items needed for spellcasting. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Healer\u0027s Kit",
+                                 "description":  "Contains 10 uses. Can stabilize a dying creature without needing a Wisdom (Medicine) check. Weight: 3 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Holy Symbol",
+                                 "description":  "A representation of a god or pantheon used as a spellcasting focus for divine magic.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Arcane Focus",
+                                 "description":  "An orb, crystal, rod, staff, or wand used as a spellcasting focus for arcane magic.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Spellbook",
+                                 "description":  "Essential for wizards. Contains 100 pages for recording spells. Weight: 3 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Oil (flask)",
+                                 "description":  "Can be used as fuel for lanterns (6 hours) or splashed on creatures. If ignited, deals 5 fire damage. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Acid (vial)",
+                                 "description":  "Can be splashed on a creature within 5 feet or thrown up to 20 feet. Deals 2d6 acid damage on a hit. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Alchemist\u0027s Fire (flask)",
+                                 "description":  "On a hit, the target takes 1d4 fire damage at the start of each turn until extinguished. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Holy Water (flask)",
+                                 "description":  "Can be splashed on creatures within 5 feet or thrown up to 20 feet. Fiends and undead take 2d6 radiant damage. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Antitoxin (vial)",
+                                 "description":  "Gives advantage on saving throws against poison for 1 hour.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Hunting Trap",
+                                 "description":  "A creature stepping on the trap must succeed on DC 13 Dexterity save or take 1d4 piercing damage and be restrained. Weight: 25 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Manacles",
+                                 "description":  "Metal restraints that bind a creature. Escaping requires DC 20 Dexterity check or DC 26 Strength check. Weight: 6 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Mirror, Steel",
+                                 "description":  "A small steel mirror. Weight: 1/2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Piton",
+                                 "description":  "A metal spike used for climbing. Weight: 1/4 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Hammer",
+                                 "description":  "A simple hammer for driving pitons. Weight: 3 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Tinderbox",
+                                 "description":  "Contains flint, fire steel, and tinder. Lighting a torch takes an action. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Candle",
+                                 "description":  "Provides dim light in a 5-foot radius for 1 hour.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Ink (1 ounce bottle)",
+                                 "description":  "Standard writing ink.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Ink Pen",
+                                 "description":  "A simple writing instrument.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Paper (one sheet)",
+                                 "description":  "A single sheet of paper.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Parchment (one sheet)",
+                                 "description":  "A single sheet of parchment.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Sealing Wax",
+                                 "description":  "Used to seal letters and documents.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Signet Ring",
+                                 "description":  "A ring with an engraved seal.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Bell",
+                                 "description":  "A small metal bell.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Block and Tackle",
+                                 "description":  "A set of pulleys with a cable. Allows you to lift 4 times the weight you could normally lift. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Book",
+                                 "description":  "A book might contain poetry, historical accounts, information on a subject, diagrams, or notes. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Bucket",
+                                 "description":  "A simple bucket holding 3 gallons of liquid. Weight: 2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Case, Crossbow Bolt",
+                                 "description":  "Holds up to 20 crossbow bolts. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Case, Map or Scroll",
+                                 "description":  "A cylindrical leather case for maps or scrolls. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Clothes, Common",
+                                 "description":  "Simple, common clothing. Weight: 3 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Clothes, Fine",
+                                 "description":  "Fine quality clothing. Weight: 6 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Clothes, Traveler\u0027s",
+                                 "description":  "Practical traveling clothes. Weight: 4 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Costume",
+                                 "description":  "Clothing suitable for a disguise or performance. Weight: 4 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Fishing Tackle",
+                                 "description":  "Includes a rod, line, hooks, bobbers, and bait. Weight: 4 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Flask or Tankard",
+                                 "description":  "A container for liquids. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Jug or Pitcher",
+                                 "description":  "A container holding 1 gallon of liquid. Weight: 4 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Ladder (10-foot)",
+                                 "description":  "A wooden ladder. Weight: 25 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Lamp",
+                                 "description":  "Casts bright light in a 15-foot radius and dim light for an additional 30 feet. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Lock",
+                                 "description":  "A key is provided with the lock. Without the key, requires DC 15 Dexterity check using thieves\u0027 tools. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Magnifying Glass",
+                                 "description":  "Useful for examining small objects. Can start fires with sunlight.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Mess Kit",
+                                 "description":  "A tin box containing a cup, cutlery, and cookware. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Pick, Miner\u0027s",
+                                 "description":  "A tool for breaking rock. Weight: 10 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Pole (10-foot)",
+                                 "description":  "A wooden pole. Weight: 7 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Pot, Iron",
+                                 "description":  "An iron cooking pot. Weight: 10 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Ram, Portable",
+                                 "description":  "Grants +4 bonus to Strength checks to break down doors. Two people can use it for +10. Weight: 35 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Sack",
+                                 "description":  "A cloth sack that can hold 1 cubic foot or 30 pounds. Weight: 1/2 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Scale, Merchant\u0027s",
+                                 "description":  "Includes a balance and weights. Weight: 3 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Shovel",
+                                 "description":  "A tool for digging. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Signal Whistle",
+                                 "description":  "A whistle that can be heard up to 600 feet away.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Soap",
+                                 "description":  "A bar of soap.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Spikes, Iron (10)",
+                                 "description":  "Iron spikes for securing ropes or blocking doors. Weight: 5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Spyglass",
+                                 "description":  "Objects viewed through a spyglass are magnified to twice their size. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Whetstone",
+                                 "description":  "Used to sharpen blades. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Quiver",
+                                 "description":  "Holds up to 20 arrows. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Arrows (20)",
+                                 "description":  "Standard ammunition for bows. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Bolts (20)",
+                                 "description":  "Standard ammunition for crossbows. Weight: 1.5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Bullets, Sling (20)",
+                                 "description":  "Ammunition for slings. Weight: 1.5 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             },
+                             {
+                                 "name":  "Blowgun Needles (50)",
+                                 "description":  "Ammunition for blowguns. Weight: 1 lb.",
+                                 "game":  "Dungeons \u0026 Dragons 5e"
+                             }
+                         ],
+    "Tools":  [
+                  {
+                      "name":  "Thieves\u0027 Tools",
+                      "description":  "Includes a small file, lock picks, a small mirror, narrow-bladed scissors, and pliers. Required for picking locks and disarming traps. Weight: 1 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Smith\u0027s Tools",
+                      "description":  "Tools for metalworking. Proficiency allows creation and repair of metal objects. Weight: 8 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Carpenter\u0027s Tools",
+                      "description":  "Tools for woodworking. Proficiency allows creation and repair of wooden objects. Weight: 6 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Alchemist\u0027s Supplies",
+                      "description":  "Includes vials, chemicals, and equipment for creating alchemical items. Weight: 8 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Herbalism Kit",
+                      "description":  "Includes pouches and tools for identifying and creating herbal remedies. Weight: 3 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Navigator\u0027s Tools",
+                      "description":  "Includes a sextant, compass, calipers, and instruments for celestial navigation. Weight: 2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Brewer\u0027s Supplies",
+                      "description":  "Equipment for brewing beer and other beverages. Weight: 9 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Calligrapher\u0027s Supplies",
+                      "description":  "Includes ink, pens, and parchment for calligraphy. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Cartographer\u0027s Tools",
+                      "description":  "Tools for creating maps. Weight: 6 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Cobbler\u0027s Tools",
+                      "description":  "Tools for making and repairing shoes. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Cook\u0027s Utensils",
+                      "description":  "Pots, knives, and cooking implements. Weight: 8 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Glassblower\u0027s Tools",
+                      "description":  "Tools for creating glass objects. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Jeweler\u0027s Tools",
+                      "description":  "Tools for working with gems and precious metals. Weight: 2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Leatherworker\u0027s Tools",
+                      "description":  "Tools for working with leather. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Mason\u0027s Tools",
+                      "description":  "Tools for stonework. Weight: 8 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Painter\u0027s Supplies",
+                      "description":  "Brushes, paints, and canvas. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Potter\u0027s Tools",
+                      "description":  "Tools for creating pottery. Weight: 3 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Tinker\u0027s Tools",
+                      "description":  "Tools for repairing and creating small mechanical devices. Weight: 10 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Weaver\u0027s Tools",
+                      "description":  "Tools for weaving cloth. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Woodcarver\u0027s Tools",
+                      "description":  "Tools for carving wood. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Disguise Kit",
+                      "description":  "Includes cosmetics, hair dye, and small props. Weight: 3 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Forgery Kit",
+                      "description":  "Includes papers, inks, seals, and templates. Weight: 5 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Gaming Set, Dice",
+                      "description":  "A set of dice for gambling. Weight: 0 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Gaming Set, Playing Cards",
+                      "description":  "A deck of playing cards. Weight: 0 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Gaming Set, Chess",
+                      "description":  "A chess set. Weight: 1/2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Drum",
+                      "description":  "A musical instrument. Weight: 3 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Flute",
+                      "description":  "A musical instrument. Weight: 1 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Lute",
+                      "description":  "A musical instrument. Weight: 2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Lyre",
+                      "description":  "A musical instrument. Weight: 2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Horn",
+                      "description":  "A musical instrument. Weight: 2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Pan Flute",
+                      "description":  "A musical instrument. Weight: 2 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Shawm",
+                      "description":  "A musical instrument. Weight: 1 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Viol",
+                      "description":  "A musical instrument. Weight: 1 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Bagpipes",
+                      "description":  "A musical instrument. Weight: 6 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  },
+                  {
+                      "name":  "Dulcimer",
+                      "description":  "A musical instrument. Weight: 10 lb.",
+                      "game":  "Dungeons \u0026 Dragons 5e"
+                  }
+              ],
+    "Potions":  [
+                    {
+                        "name":  "Potion of Healing",
+                        "description":  "A character who drinks this magical red fluid regains 2d4 + 2 hit points. Drinking or administering a potion takes an action. Rarity: Common.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Greater Healing",
+                        "description":  "Regains 4d4 + 4 hit points when consumed. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Superior Healing",
+                        "description":  "Regains 8d4 + 8 hit points when consumed. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Supreme Healing",
+                        "description":  "Regains 10d4 + 20 hit points when consumed. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Invisibility",
+                        "description":  "You become invisible for 1 hour. Anything you wear or carry is invisible. The effect ends early if you attack or cast a spell. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Climbing",
+                        "description":  "You gain a climbing speed equal to your walking speed for 1 hour. Advantage on Strength (Athletics) checks to climb. Rarity: Common.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Animal Friendship",
+                        "description":  "You can cast Animal Friendship (save DC 13) for 1 hour at will. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Fire Breath",
+                        "description":  "After drinking, you can use a bonus action to exhale fire at a target within 30 feet. Target takes 4d6 fire damage (Dex save DC 13 for half). Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Giant Strength (Hill)",
+                        "description":  "Your Strength score becomes 21 for 1 hour. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Giant Strength (Frost/Stone)",
+                        "description":  "Your Strength score becomes 23 for 1 hour. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Giant Strength (Fire)",
+                        "description":  "Your Strength score becomes 25 for 1 hour. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Giant Strength (Cloud)",
+                        "description":  "Your Strength score becomes 27 for 1 hour. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Giant Strength (Storm)",
+                        "description":  "Your Strength score becomes 29 for 1 hour. Rarity: Legendary.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Growth",
+                        "description":  "You grow as if affected by the Enlarge/Reduce spell for 1d4 hours (enlarge only). Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Diminution",
+                        "description":  "You shrink as if affected by the Enlarge/Reduce spell for 1d4 hours (reduce only). Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Flying",
+                        "description":  "You gain a flying speed equal to your walking speed for 1 hour. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Gaseous Form",
+                        "description":  "You transform into a misty cloud as per the Gaseous Form spell for 1 hour. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Heroism",
+                        "description":  "You gain 10 temporary hit points and are under the effect of Bless for 1 hour. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Mind Reading",
+                        "description":  "You can cast Detect Thoughts (save DC 13). Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Poison",
+                        "description":  "Appears to be a Potion of Healing. You take 3d6 poison damage and must succeed on DC 13 Con save or be poisoned. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Resistance",
+                        "description":  "You gain resistance to one type of damage for 1 hour. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Speed",
+                        "description":  "You gain the effects of the Haste spell for 1 minute (no concentration). Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Water Breathing",
+                        "description":  "You can breathe underwater for 1 hour. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Vitality",
+                        "description":  "Removes exhaustion, cures diseases and poisons, and maximizes hit dice for 24 hours. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Potion of Longevity",
+                        "description":  "Your physical age is reduced by 1d6 + 6 years. 10% cumulative chance of aging instead. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Oil of Etherealness",
+                        "description":  "One creature coated becomes ethereal for 1 hour. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Oil of Sharpness",
+                        "description":  "One weapon or 5 pieces of ammunition become +3 weapons for 1 hour. Rarity: Very Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Oil of Slipperiness",
+                        "description":  "One creature coated gains Freedom of Movement for 8 hours. Can also coat 10-foot area. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Philter of Love",
+                        "description":  "The next creature you see within 10 minutes becomes charmed by you for 1 hour. Rarity: Uncommon.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    },
+                    {
+                        "name":  "Elixir of Health",
+                        "description":  "Cures any disease, removes blinded, deafened, paralyzed, and poisoned conditions. Rarity: Rare.",
+                        "game":  "Dungeons \u0026 Dragons 5e"
+                    }
+                ],
+    "Magic Items":  [
+                        {
+                            "name":  "Bag of Holding",
+                            "description":  "Interior space is 2 feet diameter, 4 feet deep. Can hold up to 500 pounds, 64 cubic feet. Always weighs 15 pounds. Retrieving an item requires an action. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Protection",
+                            "description":  "You gain a +1 bonus to AC and saving throws while wearing this ring. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Cloak of Elvenkind",
+                            "description":  "Perception checks to see you have Disadvantage, and you have Advantage on Stealth checks while wearing with hood up. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Boots of Elvenkind",
+                            "description":  "Your steps make no sound. You have Advantage on Stealth checks that rely on moving silently. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Boots of Speed",
+                            "description":  "Click heels as bonus action to double walking speed for 10 minutes. Opportunity attacks against you have Disadvantage. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Boots of Striding and Springing",
+                            "description":  "Walking speed becomes 30 feet (if lower). Jump distance is tripled. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Wand of Magic Missiles",
+                            "description":  "7 charges. Expend charges to cast Magic Missile. Regains 1d6+1 charges at dawn. Requires attunement by a spellcaster. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Wand of Fireballs",
+                            "description":  "7 charges. Expend charges to cast Fireball (5d6 + 1d6 per extra charge). Regains 1d6+1 charges at dawn. Requires attunement by a spellcaster. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Wand of Lightning Bolts",
+                            "description":  "7 charges. Expend charges to cast Lightning Bolt (5d6 + 1d6 per extra charge). Regains 1d6+1 charges at dawn. Requires attunement by a spellcaster. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Wand of the War Mage +1",
+                            "description":  "+1 bonus to spell attack rolls. Ignore half cover when making spell attacks. Requires attunement by a spellcaster. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Wand of the War Mage +2",
+                            "description":  "+2 bonus to spell attack rolls. Ignore half cover when making spell attacks. Requires attunement by a spellcaster. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Wand of the War Mage +3",
+                            "description":  "+3 bonus to spell attack rolls. Ignore half cover when making spell attacks. Requires attunement by a spellcaster. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Cloak of Protection",
+                            "description":  "+1 bonus to AC and saving throws. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Cloak of Displacement",
+                            "description":  "Illusion makes you appear to be standing near your actual location. Attack rolls against you have Disadvantage. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Cloak of the Bat",
+                            "description":  "Advantage on Stealth checks. In dim light or darkness, can fly at 40 feet. Can transform into a bat once per day. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Cloak of the Manta Ray",
+                            "description":  "Underwater, you can breathe and have 60 feet swim speed. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Gauntlets of Ogre Power",
+                            "description":  "Your Strength score becomes 19 while wearing these gauntlets. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Belt of Giant Strength (Hill)",
+                            "description":  "Your Strength score becomes 21. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Belt of Giant Strength (Stone/Frost)",
+                            "description":  "Your Strength score becomes 23. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Belt of Giant Strength (Fire)",
+                            "description":  "Your Strength score becomes 25. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Belt of Giant Strength (Cloud)",
+                            "description":  "Your Strength score becomes 27. Requires attunement. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Belt of Giant Strength (Storm)",
+                            "description":  "Your Strength score becomes 29. Requires attunement. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Headband of Intellect",
+                            "description":  "Your Intelligence score becomes 19 while wearing this headband. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Amulet of Health",
+                            "description":  "Your Constitution score becomes 19 while wearing this amulet. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Amulet of Proof Against Detection and Location",
+                            "description":  "You are hidden from divination magic. You can\u0027t be targeted by such magic or perceived through scrying sensors. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Bracers of Defense",
+                            "description":  "+2 bonus to AC when not wearing armor or using a shield. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Bracers of Archery",
+                            "description":  "+2 bonus to damage rolls with ranged weapons. Proficiency with longbow and shortbow. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Gloves of Thievery",
+                            "description":  "+5 bonus to Dexterity (Sleight of Hand) checks and Dexterity checks to pick locks. Invisible while worn. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Gloves of Missile Snaring",
+                            "description":  "When hit by a ranged weapon attack, you can reduce the damage by 1d10 + Dex modifier. If reduced to 0, you catch the missile. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Gloves of Swimming and Climbing",
+                            "description":  "Gain swimming and climbing speeds equal to your walking speed. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Invisibility",
+                            "description":  "Turn invisible as an action. Ends when you attack or cast a spell. Requires attunement. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Spell Storing",
+                            "description":  "Can store up to 5 levels of spells. Anyone can cast stored spells using original caster\u0027s stats. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Free Action",
+                            "description":  "Difficult terrain doesn\u0027t cost extra movement. Can\u0027t be paralyzed or restrained by magic. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Feather Falling",
+                            "description":  "Fall at 60 feet per round and take no falling damage. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Jumping",
+                            "description":  "Cast Jump on yourself at will. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Water Walking",
+                            "description":  "Stand on and move across liquid surfaces as if solid ground. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of X-Ray Vision",
+                            "description":  "See into and through solid matter for 1 minute (30 ft range). Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Ring of Regeneration",
+                            "description":  "Regain 1d6 HP every 10 minutes if you have at least 1 HP. Severed body parts regrow in 1d6+1 days. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Immovable Rod",
+                            "description":  "This rod can be fixed in place with a button. Holds up to 8,000 pounds. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Decanter of Endless Water",
+                            "description":  "Produces fresh or salt water. Stream (1 gallon), Fountain (5 gallons), or Geyser (30 gallons + knockback). Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Portable Hole",
+                            "description":  "Creates a 6-foot-diameter, 10-foot-deep extradimensional hole. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Rope of Climbing",
+                            "description":  "60-foot rope that can animate and move on command. Holds up to 3,000 pounds. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Rope of Entanglement",
+                            "description":  "30-foot rope. On command, entangles a creature within 20 feet (DC 20 Dex escape). Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Carpet of Flying",
+                            "description":  "A magical carpet that can fly. Speed and capacity depends on size. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Broom of Flying",
+                            "description":  "Flying speed of 50 feet. Can travel alone to a destination on command. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Hat of Disguise",
+                            "description":  "Cast Disguise Self at will. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Eyes of the Eagle",
+                            "description":  "Advantage on Perception checks that rely on sight. In clear conditions, can see details up to 1 mile away. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Eyes of Minute Seeing",
+                            "description":  "Advantage on Investigation checks that rely on sight within 1 foot. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Eyes of Charming",
+                            "description":  "3 charges. Cast Charm Person (DC 13) while wearing. Regains 1d3 charges at dawn. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Goggles of Night",
+                            "description":  "Darkvision out to 60 feet. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Helm of Comprehending Languages",
+                            "description":  "Cast Comprehend Languages at will while wearing. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Helm of Telepathy",
+                            "description":  "Cast Detect Thoughts (DC 13) at will. Can communicate telepathically with charmed creatures. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Lantern of Revealing",
+                            "description":  "Bright light 30 ft, dim light additional 30 ft. Invisible creatures and objects are visible in the bright light. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Stone of Good Luck (Luckstone)",
+                            "description":  "+1 bonus to ability checks and saving throws. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Periapt of Health",
+                            "description":  "You are immune to contracting any disease. Existing diseases have no effect while wearing. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Periapt of Wound Closure",
+                            "description":  "Automatically stabilize when dying. When you roll Hit Dice to regain HP, double the number rolled. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Periapt of Proof Against Poison",
+                            "description":  "Immune to poison. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Medallion of Thoughts",
+                            "description":  "3 charges. Cast Detect Thoughts (DC 13). Regains 1d3 charges at dawn. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Necklace of Adaptation",
+                            "description":  "Breathe normally in any environment. Advantage vs. harmful gases and vapors. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Necklace of Fireballs",
+                            "description":  "Contains beads that can be thrown to cast Fireball (varying levels). Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Figurine of Wondrous Power",
+                            "description":  "A statuette that transforms into a creature when activated. Various types available. Rarity: Varies.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of the Python",
+                            "description":  "Transform the staff into a giant constrictor snake. Requires attunement by a spellcaster. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of the Magi",
+                            "description":  "Powerful staff with many spell abilities, spell absorption, and the ability to create a retributive strike. Requires attunement by a sorcerer, warlock, or wizard. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of Power",
+                            "description":  "+2 attack and damage rolls for melee attacks. +2 to spell attacks, AC, saves, and spell DC. Many spell abilities. Requires attunement by a sorcerer, warlock, or wizard. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of Healing",
+                            "description":  "10 charges. Cast various healing spells. Regains 1d6+4 charges at dawn. Requires attunement by a bard, cleric, or druid. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of Fire",
+                            "description":  "10 charges. Cast Burning Hands, Fireball, or Wall of Fire. Regains 1d6+4 charges at dawn. Requires attunement by a druid, sorcerer, warlock, or wizard. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of Frost",
+                            "description":  "10 charges. Cast Cone of Cold, Fog Cloud, Ice Storm, or Wall of Ice. Regains 1d6+4 charges at dawn. Requires attunement by a druid, sorcerer, warlock, or wizard. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Staff of Thunder and Lightning",
+                            "description":  "Various thunder and lightning attack abilities. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sword +1",
+                            "description":  "+1 bonus to attack and damage rolls. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sword +2",
+                            "description":  "+2 bonus to attack and damage rolls. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sword +3",
+                            "description":  "+3 bonus to attack and damage rolls. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Flame Tongue",
+                            "description":  "Command word causes blade to ignite. Deals extra 2d6 fire damage and provides bright light 40 ft, dim light 40 ft more. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Frost Brand",
+                            "description":  "Deals extra 1d6 cold damage. Fire resistance while drawn. In freezing temperatures, bright light 10 ft, dim light 10 ft more. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Vorpal Sword",
+                            "description":  "+3 to attack and damage. On a natural 20, decapitates creatures with heads (if they can be killed by that). Requires attunement. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Nine Lives Stealer",
+                            "description":  "Sword +2 with 1d8+1 charges. On a natural 20 vs. creature with fewer than 100 HP, creature must succeed on DC 15 Con save or die. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sword of Life Stealing",
+                            "description":  "On a natural 20, deals extra 10 necrotic damage and you gain 10 temporary HP. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sword of Sharpness",
+                            "description":  "Extra 14 slashing on natural 20. Can sever limbs (less than 25 HP creatures). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sword of Wounding",
+                            "description":  "HP lost from this sword can only be regained by short/long rest. Once per turn, deals extra 1d4 necrotic. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Dancing Sword",
+                            "description":  "Toss sword into the air to animate it. Attacks on its own for 4 rounds. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Defender",
+                            "description":  "+3 to attack and damage. At start of turn, transfer any amount of bonus to AC until next turn. Requires attunement. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Holy Avenger",
+                            "description":  "+3 to attack and damage. Extra 2d10 radiant vs. fiends/undead. Creates 10-ft aura of magic resistance for you and allies. Requires attunement by a paladin. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Luck Blade",
+                            "description":  "+1 to attack and damage. +1 to saves. 1d4-1 wishes. Can reroll one attack, check, or save per day. Requires attunement. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Mace of Disruption",
+                            "description":  "Extra 2d6 radiant vs. fiends/undead. If fiend/undead has 25 HP or fewer after hit, must succeed DC 15 Wis save or be destroyed. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Mace of Smiting",
+                            "description":  "+1 (+3 vs. constructs). Extra 2d6 force vs. constructs. On natural 20 vs. construct, deals 7d6 extra damage. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Mace of Terror",
+                            "description":  "3 charges. All creatures within 30 feet must succeed DC 15 Wis save or be frightened for 1 minute. Regains 1d3 charges at dawn. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Dagger of Venom",
+                            "description":  "+1 to attack and damage. Once per day, coat blade with poison for 1 minute. On hit, target takes 2d10 poison damage and must save or be poisoned. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Javelin of Lightning",
+                            "description":  "When thrown and command word spoken, transforms into lightning bolt. 4d6 lightning in a line (Dex save DC 13 for half). Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Trident of Fish Command",
+                            "description":  "3 charges. Cast Dominate Beast (aquatic beasts only, DC 15). Regains 1d3 charges at dawn. Requires attunement. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Oathbow",
+                            "description":  "Longbow. Speak command to designate sworn enemy. +3d6 damage and advantage against sworn enemy. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Armor +1",
+                            "description":  "+1 bonus to AC while wearing. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Armor +2",
+                            "description":  "+2 bonus to AC while wearing. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Armor +3",
+                            "description":  "+3 bonus to AC while wearing. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Armor of Resistance",
+                            "description":  "Resistance to one damage type while wearing. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Armor of Vulnerability",
+                            "description":  "Resistance to nonmagical damage, but vulnerability to one damage type (bludgeoning, piercing, or slashing). Cursed. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Demon Armor",
+                            "description":  "Plate armor +1. Advantage on Intimidation, disadvantage on other Charisma checks. Unarmed strikes deal 1d8 slashing and count as magical. Cursed. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Dragon Scale Mail",
+                            "description":  "Scale mail +1. Advantage on saves vs. Frightful Presence and breath of dragons. Resistance to one damage type based on dragon type. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Dwarven Plate",
+                            "description":  "Plate armor +2. Reduces forced movement by 10 feet. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Elven Chain",
+                            "description":  "Chain shirt +1. Can wear even if not proficient with medium armor. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Glamoured Studded Leather",
+                            "description":  "Studded leather +1. Can change appearance as a bonus action. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Mithral Armor",
+                            "description":  "No Strength requirement, no Stealth disadvantage. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Adamantine Armor",
+                            "description":  "Critical hits against you become normal hits. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Animated Shield",
+                            "description":  "Bonus action to animate. Floats and protects you (+2 AC) for 1 minute. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Shield +1",
+                            "description":  "+1 bonus to AC in addition to shield\u0027s normal AC bonus. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Shield +2",
+                            "description":  "+2 bonus to AC in addition to shield\u0027s normal AC bonus. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Shield +3",
+                            "description":  "+3 bonus to AC in addition to shield\u0027s normal AC bonus. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Spellguard Shield",
+                            "description":  "Advantage on saves against spells. Spell attacks have disadvantage against you. Requires attunement. Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Eversmoking Bottle",
+                            "description":  "Remove stopper to fill 60-foot radius with heavy smoke. Rarity: Uncommon.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Iron Flask",
+                            "description":  "Can trap a creature from another plane inside. Captured creature must obey one command then is freed. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Manual of Bodily Health",
+                            "description":  "Reading increases Constitution by 2 (max 30). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Manual of Gainful Exercise",
+                            "description":  "Reading increases Strength by 2 (max 30). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Manual of Quickness of Action",
+                            "description":  "Reading increases Dexterity by 2 (max 30). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Tome of Clear Thought",
+                            "description":  "Reading increases Intelligence by 2 (max 30). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Tome of Leadership and Influence",
+                            "description":  "Reading increases Charisma by 2 (max 30). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Tome of Understanding",
+                            "description":  "Reading increases Wisdom by 2 (max 30). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Cube of Force",
+                            "description":  "6 charges. Creates 15-foot cube of force with various barrier effects. Regains 1d6 charges at dawn. Requires attunement. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Folding Boat",
+                            "description":  "Transforms into a boat, ship, or back to a box on command. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Instant Fortress",
+                            "description":  "Creates a 20-foot adamantine tower on command. Rarity: Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Mirror of Life Trapping",
+                            "description":  "Creatures seeing their reflection must save or be trapped inside (up to 12 creatures). Rarity: Very Rare.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Sphere of Annihilation",
+                            "description":  "2-foot-diameter black sphere. Anything touching it is destroyed. Can be controlled with DC 25 Arcana check. Rarity: Legendary.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Crystal Ball",
+                            "description":  "Cast Scrying while touching the ball. Rarity: Very Rare. Requires attunement.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        },
+                        {
+                            "name":  "Orb of Dragonkind",
+                            "description":  "Control dragons within 40 feet. Summon dragons within 40 miles. Cast Cure Wounds, Daylight, Death Ward, Scrying. Requires attunement. Rarity: Artifact.",
+                            "game":  "Dungeons \u0026 Dragons 5e"
+                        }
+                    ]
+}

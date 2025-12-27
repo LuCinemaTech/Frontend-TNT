@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  
+  /* Character Forge card positioning - 1080p default */
+  --card-translate-y: -210px;
+  --selected-card-translate-y: -260px;
+  --info-panel-translate-y: -350px;
+}
+
+/* 1440p (2560px) - move up 60px */
+@media (min-width: 2400px) {
+  :root {
+    --card-translate-y: -270px;
+    --selected-card-translate-y: -320px;
+    --info-panel-translate-y: -410px;
+  }
+}
+
+/* 4K (3840px) */
+@media (min-width: 3200px) {
+  :root {
+    --card-translate-y: -360px;
+    --selected-card-translate-y: -438px;
+    --info-panel-translate-y: -550px;
+  }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Custom thin orange scrollbar */
+.orange-scrollbar::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+.orange-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.5) !important;
+  border-radius: 3px;
+}
+
+.orange-scrollbar::-webkit-scrollbar-thumb {
+  background: #ff6b35 !important;
+  border-radius: 3px;
+}
+
+.orange-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #f7931e !important;
+}
+
+/* Firefox scrollbar */
+.orange-scrollbar {
+  scrollbar-width: thin !important;
+  scrollbar-color: #ff6b35 rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Card fade-in animation */
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-500px) translateY(30px) scale(1.2);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-500px) translateY(30px) scale(1.35);
+  }
+}
+
+.card-fade-in {
+  animation: cardFadeIn 0.5s ease-out forwards;
+}
+
+/* Gender card transition animations */
+@keyframes genderCardsFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes genderCardFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* Male card (left) slides right to center */
+@keyframes genderCardSlideToRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(200px);
+  }
+}
+
+/* Female card (right) slides left to center */
+@keyframes genderCardSlideToLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+@keyframes genderCardMoveToCenter {
+  from {
+    transform: translateX(var(--start-x, 0));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes genderCardSpectralPulse {
+  0% {
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 80px rgba(255, 255, 255, 0.6), 0 0 120px rgba(200, 200, 255, 0.4), inset 0 0 60px rgba(255, 255, 255, 0.2);
+    transform: scale(1.08);
+  }
+  100% {
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+    transform: scale(1);
+  }
+}
+
+@keyframes classCardsSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes genderCardFinalFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+    filter: brightness(1.5);
+  }
+}

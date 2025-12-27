@@ -1,0 +1,281 @@
+{
+  "Dungeons & Dragons 5e": [
+    {
+      "name": "Dwarf",
+      "description": "Bold and hardy, dwarves are known as skilled warriors, miners, and workers of stone and metal. They stand around 4 to 5 feet tall but are broad and compact.",
+      "traits": ["Darkvision", "Dwarven Resilience", "Stonecunning"],
+      "abilityBonus": "+2 Constitution",
+      "speed": "25 ft.",
+      "languages": ["Common", "Dwarvish"],
+      "size": "Medium",
+      "subraces": [
+        {
+          "name": "Hill Dwarf",
+          "description": "As a hill dwarf, you have keen senses, deep intuition, and remarkable resilience.",
+          "traits": ["Dwarven Toughness"],
+          "abilityBonus": "+1 Wisdom"
+        },
+        {
+          "name": "Mountain Dwarf",
+          "description": "As a mountain dwarf, you're strong and hardy, accustomed to a difficult life in rugged terrain.",
+          "traits": ["Dwarven Armor Training"],
+          "abilityBonus": "+2 Strength"
+        }
+      ]
+    },
+    {
+      "name": "Elf",
+      "description": "Elves are a magical people of otherworldly grace, living in the world but not entirely part of it. They love nature and magic, art and artistry, music and poetry.",
+      "traits": ["Darkvision", "Keen Senses", "Fey Ancestry", "Trance"],
+      "abilityBonus": "+2 Dexterity",
+      "speed": "30 ft.",
+      "languages": ["Common", "Elvish"],
+      "size": "Medium",
+      "linkedRace": "Half-Elf",
+      "subraces": [
+        {
+          "name": "High Elf",
+          "description": "As a high elf, you have a keen mind and a mastery of at least the basics of magic.",
+          "traits": ["Elf Weapon Training", "Cantrip", "Extra Language"],
+          "abilityBonus": "+1 Intelligence"
+        },
+        {
+          "name": "Wood Elf",
+          "description": "As a wood elf, you have keen senses and intuition, and your fleet feet carry you quickly through your native forests.",
+          "traits": ["Elf Weapon Training", "Fleet of Foot", "Mask of the Wild"],
+          "abilityBonus": "+1 Wisdom"
+        }
+      ]
+    },
+    {
+      "name": "Halfling",
+      "description": "The diminutive halflings survive in a world full of larger creatures by avoiding notice or, barring that, avoiding offense. They appear relatively harmless and so have managed to survive for centuries.",
+      "traits": ["Lucky", "Brave", "Halfling Nimbleness"],
+      "abilityBonus": "+2 Dexterity",
+      "speed": "25 ft.",
+      "languages": ["Common", "Halfling"],
+      "size": "Small",
+      "subraces": [
+        {
+          "name": "Lightfoot",
+          "description": "As a lightfoot halfling, you can easily hide from notice, even using other people as cover.",
+          "traits": ["Naturally Stealthy"],
+          "abilityBonus": "+1 Charisma"
+        },
+        {
+          "name": "Stout",
+          "description": "As a stout halfling, you're hardier than average and have some resistance to poison.",
+          "traits": ["Stout Resilience"],
+          "abilityBonus": "+1 Constitution"
+        }
+      ]
+    },
+    {
+      "name": "Human",
+      "description": "Humans are the most adaptable and ambitious people among the common races. Whatever drives them, humans are the innovators, the achievers, and the pioneers of the worlds.",
+      "traits": ["Versatile", "Extra Language"],
+      "abilityBonus": "+1 to All Abilities",
+      "speed": "30 ft.",
+      "languages": ["Common", "One Extra"],
+      "size": "Medium",
+      "subraces": [
+        {
+          "name": "Standard Human",
+          "description": "The standard human gains a +1 bonus to all ability scores.",
+          "traits": ["Versatile"],
+          "abilityBonus": "+1 to All"
+        },
+        {
+          "name": "Variant Human",
+          "description": "The variant human gains a feat and skill proficiency at 1st level.",
+          "traits": ["Feat", "Skill Proficiency"],
+          "abilityBonus": "+1 to Two Abilities"
+        }
+      ]
+    },
+    {
+      "name": "Dragonborn",
+      "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. They are tall and strongly built, often standing close to 6½ feet tall.",
+      "traits": ["Draconic Ancestry", "Breath Weapon", "Damage Resistance"],
+      "abilityBonus": "+2 Strength, +1 Charisma",
+      "speed": "30 ft.",
+      "languages": ["Common", "Draconic"],
+      "size": "Medium",
+      "subraces": [
+        {
+          "name": "Chromatic",
+          "description": "You trace your ancestry to a chromatic dragon, granting you a special ability.",
+          "traits": ["Chromatic Warding"],
+          "abilityBonus": "Varies by Ancestry"
+        },
+        {
+          "name": "Metallic",
+          "description": "You trace your ancestry to a metallic dragon, granting you a special ability.",
+          "traits": ["Metallic Breath Weapon"],
+          "abilityBonus": "Varies by Ancestry"
+        }
+      ]
+    },
+    {
+      "name": "Gnome",
+      "description": "A gnome's energy and enthusiasm for living shines through every inch of their tiny body. Gnomes average slightly over 3 feet tall and weigh 40 to 45 pounds.",
+      "traits": ["Darkvision", "Gnome Cunning"],
+      "abilityBonus": "+2 Intelligence",
+      "speed": "25 ft.",
+      "languages": ["Common", "Gnomish"],
+      "size": "Small",
+      "subraces": [
+        {
+          "name": "Forest Gnome",
+          "description": "As a forest gnome, you have a natural knack for illusion and inherent quickness.",
+          "traits": ["Natural Illusionist", "Speak with Small Beasts"],
+          "abilityBonus": "+1 Dexterity"
+        },
+        {
+          "name": "Rock Gnome",
+          "description": "As a rock gnome, you have a natural inventiveness and hardiness.",
+          "traits": ["Artificer's Lore", "Tinker"],
+          "abilityBonus": "+1 Constitution"
+        }
+      ]
+    },
+    {
+      "name": "Half-Elf",
+      "description": "Half-elves combine what some say are the best qualities of their elf and human parents. They share the curiosity, inventiveness, and ambition of their human parents, with the refined senses and love of nature of their elven heritage.",
+      "traits": ["Darkvision", "Fey Ancestry", "Skill Versatility"],
+      "abilityBonus": "+2 Charisma, +1 to Two Others",
+      "speed": "30 ft.",
+      "languages": ["Common", "Elvish", "One Extra"],
+      "size": "Medium",
+      "linkedRace": "Elf",
+      "isLinkedRaceHidden": true,
+      "subraces": [
+        {
+          "name": "Half-Elf (High)",
+          "description": "Some half-elves in Faerûn have a racial trait in place of Skill Versatility.",
+          "traits": ["Cantrip"],
+          "abilityBonus": "+2 Charisma, +1 to Two"
+        },
+        {
+          "name": "Half-Elf (Wood)",
+          "description": "Some half-elves in Faerûn have a racial trait in place of Skill Versatility.",
+          "traits": ["Fleet of Foot"],
+          "abilityBonus": "+2 Charisma, +1 to Two"
+        }
+      ]
+    },
+    {
+      "name": "Half-Orc",
+      "description": "Half-orcs' grayish pigmentation, sloping foreheads, jutting jaws, prominent teeth, and towering builds make their orcish heritage plain for all to see. They stand between 5 and 7 feet tall.",
+      "traits": ["Darkvision", "Menacing", "Relentless Endurance", "Savage Attacks"],
+      "abilityBonus": "+2 Strength, +1 Constitution",
+      "speed": "30 ft.",
+      "languages": ["Common", "Orc"],
+      "size": "Medium",
+      "linkedRace": "Orc",
+      "isLinkedRaceHidden": true,
+      "subraces": [
+        {
+          "name": "Standard Half-Orc",
+          "description": "The standard half-orc with savage attacks and relentless endurance.",
+          "traits": ["Savage Attacks", "Relentless Endurance"],
+          "abilityBonus": "+2 Strength, +1 Constitution"
+        },
+        {
+          "name": "Mark of Finding",
+          "description": "If your half-orc has the Mark of Finding, these traits replace certain racial traits.",
+          "traits": ["Hunter's Intuition", "Finder's Magic"],
+          "abilityBonus": "+2 Wisdom, +1 Constitution"
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "description": "Orcs are large, muscular humanoids with gray-green skin, prominent lower canines, and a proud warrior culture. They stand 6 to 7 feet tall and are built for combat and endurance.",
+      "traits": ["Darkvision", "Aggressive", "Powerful Build", "Primal Intuition"],
+      "abilityBonus": "+2 Strength, +1 Constitution",
+      "speed": "30 ft.",
+      "languages": ["Common", "Orc"],
+      "size": "Medium",
+      "linkedRace": "Half-Orc",
+      "subraces": [
+        {
+          "name": "Gruumsh Orc",
+          "description": "Orcs devoted to Gruumsh, the one-eyed god of war, who drives them to conquest and battle.",
+          "traits": ["Fury of Gruumsh", "Aggressive"],
+          "abilityBonus": "+2 Strength, +1 Constitution"
+        },
+        {
+          "name": "Exiled Orc",
+          "description": "Some orcs leave their tribes to forge their own destiny, developing unique skills.",
+          "traits": ["Survivor's Instinct", "Adaptable"],
+          "abilityBonus": "+2 Strength, +1 Wisdom"
+        }
+      ]
+    },
+    {
+      "name": "Tiefling",
+      "description": "Tieflings are derived from human bloodlines, and in the broadest possible sense, they still look human. However, their infernal heritage has left a clear imprint on their appearance.",
+      "traits": ["Darkvision", "Hellish Resistance", "Infernal Legacy"],
+      "abilityBonus": "+2 Charisma, +1 Intelligence",
+      "speed": "30 ft.",
+      "languages": ["Common", "Infernal"],
+      "size": "Medium",
+      "subraces": [
+        {
+          "name": "Asmodeus Tiefling",
+          "description": "The tieflings connected to Nessus command the power of fire and darkness.",
+          "traits": ["Infernal Legacy"],
+          "abilityBonus": "+2 Charisma, +1 Intelligence"
+        },
+        {
+          "name": "Baalzebul Tiefling",
+          "description": "The crumbling realm of Maladomini is ruled by Baalzebul, who excels at corrupting those whose minor sins can beففففف exploited.",
+          "traits": ["Abyssal Legacy"],
+          "abilityBonus": "+2 Charisma, +1 Intelligence"
+        },
+        {
+          "name": "Zariel Tiefling",
+          "description": "Tieflings with a blood tie to Zariel are stronger than the typical tiefling and receive magical abilities that aid them in battle.",
+          "traits": ["Chthonic Legacy"],
+          "abilityBonus": "+2 Charisma, +1 Strength"
+        },
+        {
+          "name": "Custom Tiefling",
+          "description": "Create your own unique tiefling with customizable traits and abilities.",
+          "traits": ["Custom Legacy"],
+          "abilityBonus": "Choose Your Bonus"
+        }
+      ]
+    },
+    {
+      "name": "Goliath",
+      "description": "Goliaths are massive humanoids who live at the highest mountain peaks, far above the tree line where the air is thin and frigid winds howl. They stand between 7 and 8 feet tall and weigh between 280 and 340 pounds.",
+      "traits": ["Natural Athlete", "Stone's Endurance", "Powerful Build", "Mountain Born"],
+      "abilityBonus": "+2 Strength, +1 Constitution",
+      "speed": "30 ft.",
+      "languages": ["Common", "Giant"],
+      "size": "Medium",
+      "subraces": [
+        {
+          "name": "Stone Goliath",
+          "description": "Stone goliaths embrace their mountain heritage, drawing strength from the earth itself.",
+          "traits": ["Stone's Endurance", "Mountain Born"],
+          "abilityBonus": "+2 Strength, +1 Constitution"
+        },
+        {
+          "name": "Cloud Goliath",
+          "description": "Some goliaths trace their lineage to cloud giants, granting them an affinity for the skies.",
+          "traits": ["Cloud's Jaunt", "Frigid Tolerance"],
+          "abilityBonus": "+2 Strength, +1 Wisdom"
+        },
+        {
+          "name": "Storm Goliath",
+          "description": "Storm goliaths channel the fury of mountain tempests, wielding lightning and thunder.",
+          "traits": ["Storm's Thunder", "Tempest Resistance"],
+          "abilityBonus": "+2 Strength, +1 Charisma"
+        }
+      ]
+    }
+  ]
+}

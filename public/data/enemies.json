@@ -1,0 +1,136 @@
+﻿{
+  "CR 0": [
+    { "name": "Commoner", "type": "Humanoid", "cr": "0", "ac": "10", "hp": "4 (1d8)", "speed": "30 ft.", "description": "Commoners include peasants, serfs, slaves, servants, pilgrims, merchants, artisans, and hermits." },
+    { "name": "Rat", "type": "Beast", "cr": "0", "ac": "10", "hp": "1 (1d4 - 1)", "speed": "20 ft.", "description": "A small rodent commonly found in urban environments and dungeons." },
+    { "name": "Frog", "type": "Beast", "cr": "0", "ac": "11", "hp": "1 (1d4 - 1)", "speed": "20 ft., swim 20 ft.", "description": "A tiny amphibian that can be found near water sources." },
+    { "name": "Cat", "type": "Beast", "cr": "0", "ac": "12", "hp": "2 (1d4)", "speed": "40 ft., climb 30 ft.", "description": "A small domesticated feline known for its keen senses." },
+    { "name": "Bat", "type": "Beast", "cr": "0", "ac": "12", "hp": "1 (1d4 - 1)", "speed": "5 ft., fly 30 ft.", "description": "A tiny flying mammal that uses echolocation to navigate in darkness." }
+  ],
+  "CR 1/8": [
+    { "name": "Bandit", "type": "Humanoid", "cr": "1/8", "ac": "12", "hp": "11 (2d8 + 2)", "speed": "30 ft.", "description": "Bandits rove in gangs and are sometimes led by thugs, veterans, or spellcasters. Not all bandits are combatants. Some are just desperate folk forced into crime by circumstance." },
+    { "name": "Cultist", "type": "Humanoid", "cr": "1/8", "ac": "12", "hp": "9 (2d8)", "speed": "30 ft.", "description": "Cultists swear allegiance to dark powers such as elemental princes, demon lords, or archdevils. Most conceal their loyalties to avoid persecution." },
+    { "name": "Guard", "type": "Humanoid", "cr": "1/8", "ac": "16", "hp": "11 (2d8 + 2)", "speed": "30 ft.", "description": "Guards include members of a city watch, sentries in a citadel or fortified town, and the bodyguards of merchants and nobles." },
+    { "name": "Kobold", "type": "Humanoid", "cr": "1/8", "ac": "12", "hp": "5 (2d6 - 2)", "speed": "30 ft.", "description": "Kobolds are craven reptilian humanoids that commonly serve dragons and worship them as demigods." },
+    { "name": "Mastiff", "type": "Beast", "cr": "1/8", "ac": "12", "hp": "5 (1d8 + 1)", "speed": "40 ft.", "description": "Mastiffs are impressive hounds prized by humanoids for their loyalty and keen senses." },
+    { "name": "Stirge", "type": "Beast", "cr": "1/8", "ac": "14", "hp": "2 (1d4)", "speed": "10 ft., fly 40 ft.", "description": "This mosquito-like creature has a long proboscis that it uses to drain blood from its victims." }
+  ],
+  "CR 1/4": [
+    { "name": "Acolyte", "type": "Humanoid", "cr": "1/4", "ac": "10", "hp": "9 (2d8)", "speed": "30 ft.", "description": "Acolytes are junior members of a clergy, usually answerable to a priest. They perform religious ceremonies and other duties in temples." },
+    { "name": "Goblin", "type": "Humanoid", "cr": "1/4", "ac": "15", "hp": "7 (2d6)", "speed": "30 ft.", "description": "Goblins are small, black-hearted humanoids that lair in despoiled dungeons and other dismal settings. Individually weak, they gather in large numbers to torment other creatures." },
+    { "name": "Skeleton", "type": "Undead", "cr": "1/4", "ac": "13", "hp": "13 (2d8 + 4)", "speed": "30 ft.", "description": "Skeletons arise when animated by dark magic. They heed the summons of spellcasters who call them from their stony tombs and ancient battlefields." },
+    { "name": "Wolf", "type": "Beast", "cr": "1/4", "ac": "13", "hp": "11 (2d8 + 2)", "speed": "40 ft.", "description": "A pack predator known for its keen hearing and smell. Wolves work together to bring down prey." },
+    { "name": "Zombie", "type": "Undead", "cr": "1/4", "ac": "8", "hp": "22 (3d8 + 9)", "speed": "20 ft.", "description": "Zombies are corpses reanimated through dark magic. They are clumsy but relentless, stopping only when utterly destroyed." },
+    { "name": "Giant Centipede", "type": "Beast", "cr": "1/4", "ac": "13", "hp": "4 (1d6 + 1)", "speed": "30 ft., climb 30 ft.", "description": "A large, many-legged arthropod with venomous mandibles." }
+  ],
+  "CR 1/2": [
+    { "name": "Crocodile", "type": "Beast", "cr": "1/2", "ac": "12", "hp": "19 (3d10 + 3)", "speed": "20 ft., swim 30 ft.", "description": "A large reptilian predator that lurks in shallow water waiting to ambush prey." },
+    { "name": "Hobgoblin", "type": "Humanoid", "cr": "1/2", "ac": "18", "hp": "11 (2d8 + 2)", "speed": "30 ft.", "description": "War horns sound, drums beat, and harsh voices chant. Hobgoblins march to war, often with legions of goblins and bugbears in tow." },
+    { "name": "Orc", "type": "Humanoid", "cr": "1/2", "ac": "13", "hp": "15 (2d8 + 6)", "speed": "30 ft.", "description": "Orcs are savage raiders and pillagers with stooped postures, low foreheads, and piggish faces with prominent lower canines that resemble tusks." },
+    { "name": "Shadow", "type": "Undead", "cr": "1/2", "ac": "12", "hp": "16 (3d8 + 3)", "speed": "40 ft.", "description": "Shadows are creatures born of darkness, devoid of body but full of spite. They drain the strength of living creatures." },
+    { "name": "Thug", "type": "Humanoid", "cr": "1/2", "ac": "11", "hp": "32 (5d8 + 10)", "speed": "30 ft.", "description": "Thugs are ruthless enforcers skilled at intimidation and violence. They work for money and have few scruples." },
+    { "name": "Warhorse", "type": "Beast", "cr": "1/2", "ac": "11", "hp": "19 (3d10 + 3)", "speed": "60 ft.", "description": "A horse bred and trained for battle, larger and more aggressive than riding horses." }
+  ],
+  "CR 1": [
+    { "name": "Bugbear", "type": "Humanoid", "cr": "1", "ac": "16", "hp": "27 (5d8 + 5)", "speed": "30 ft.", "description": "Bugbears are born for battle and mayhem. They are the shock troops of goblinoid armies, specializing in ambush and brutal assault." },
+    { "name": "Dire Wolf", "type": "Beast", "cr": "1", "ac": "14", "hp": "37 (5d10 + 10)", "speed": "50 ft.", "description": "A massive wolf that stands as tall as a man. Dire wolves hunt in packs and can bring down the largest prey." },
+    { "name": "Ghoul", "type": "Undead", "cr": "1", "ac": "12", "hp": "22 (5d8)", "speed": "30 ft.", "description": "Ghouls are undead creatures that feed on the flesh of the dead. Their touch can paralyze the living." },
+    { "name": "Giant Spider", "type": "Beast", "cr": "1", "ac": "14", "hp": "26 (4d10 + 4)", "speed": "30 ft., climb 30 ft.", "description": "A spider grown to enormous size, capable of trapping prey in massive webs and injecting deadly venom." },
+    { "name": "Harpy", "type": "Monstrosity", "cr": "1", "ac": "11", "hp": "38 (7d8 + 7)", "speed": "20 ft., fly 40 ft.", "description": "A creature with the body of a vulture and the torso of a woman. Harpies use their enchanting songs to lure prey." },
+    { "name": "Spy", "type": "Humanoid", "cr": "1", "ac": "12", "hp": "27 (6d8)", "speed": "30 ft.", "description": "Spies are skilled at gathering information and operating undetected. They work for nobles, guilds, or anyone who pays well." },
+    { "name": "Specter", "type": "Undead", "cr": "1", "ac": "12", "hp": "22 (5d8)", "speed": "0 ft., fly 50 ft. (hover)", "description": "A specter is the angry, unfettered spirit of a humanoid that has been prevented from passing to the afterlife." }
+  ],
+  "CR 2": [
+    { "name": "Bandit Captain", "type": "Humanoid", "cr": "2", "ac": "15", "hp": "65 (10d8 + 20)", "speed": "30 ft.", "description": "Bandit captains command groups of bandits, often using intimidation and violence to maintain control." },
+    { "name": "Berserker", "type": "Humanoid", "cr": "2", "ac": "13", "hp": "67 (9d8 + 27)", "speed": "30 ft.", "description": "Hailing from uncivilized lands, berserkers charge headlong into battle with terrifying savagery." },
+    { "name": "Gargoyle", "type": "Elemental", "cr": "2", "ac": "15", "hp": "52 (7d8 + 21)", "speed": "30 ft., fly 60 ft.", "description": "Stone creatures animated by elemental spirits. They serve as guardians, remaining motionless until prey comes near." },
+    { "name": "Ghast", "type": "Undead", "cr": "2", "ac": "13", "hp": "36 (8d8)", "speed": "30 ft.", "description": "Ghasts are more powerful versions of ghouls. Their stench is so vile it sickens even the hardiest warriors." },
+    { "name": "Ogre", "type": "Giant", "cr": "2", "ac": "11", "hp": "59 (7d10 + 21)", "speed": "40 ft.", "description": "Ogres are brutish giants that exist to destroy, terrorize, and devour. They raid farms, villages, and even larger settlements." },
+    { "name": "Mimic", "type": "Monstrosity", "cr": "2", "ac": "12", "hp": "58 (9d8 + 18)", "speed": "15 ft.", "description": "Mimics are shapeshifting predators that take the form of objects, often chests, to lure prey close before attacking." },
+    { "name": "Werewolf", "type": "Humanoid", "cr": "2", "ac": "11 (12 in wolf form)", "hp": "58 (9d8 + 18)", "speed": "30 ft. (40 ft. in wolf form)", "description": "A humanoid afflicted with the curse of lycanthropy, able to assume the form of a wolf or a hybrid creature." }
+  ],
+  "CR 3": [
+    { "name": "Basilisk", "type": "Monstrosity", "cr": "3", "ac": "15", "hp": "52 (8d8 + 16)", "speed": "20 ft.", "description": "A reptilian horror whose gaze can turn creatures to stone. Basilisks lair in caves and ruins." },
+    { "name": "Hell Hound", "type": "Fiend", "cr": "3", "ac": "15", "hp": "45 (7d8 + 14)", "speed": "50 ft.", "description": "Hell hounds are fire-breathing canines from the Lower Planes. They hunt in packs and serve evil masters." },
+    { "name": "Knight", "type": "Humanoid", "cr": "3", "ac": "18", "hp": "52 (8d8 + 16)", "speed": "30 ft.", "description": "Knights are warriors who pledge service to rulers, religious orders, and noble causes. A knight's alignment determines the extent to which a pledge is honored." },
+    { "name": "Manticore", "type": "Monstrosity", "cr": "3", "ac": "14", "hp": "68 (8d10 + 24)", "speed": "30 ft., fly 50 ft.", "description": "A manticore has a vaguely humanoid head, the body of a lion, and the wings of a dragon. Its long tail ends in deadly spikes." },
+    { "name": "Mummy", "type": "Undead", "cr": "3", "ac": "11", "hp": "58 (9d8 + 18)", "speed": "20 ft.", "description": "Mummies are undead creatures preserved through ancient rituals. They serve their creators eternally." },
+    { "name": "Owlbear", "type": "Monstrosity", "cr": "3", "ac": "13", "hp": "59 (7d10 + 21)", "speed": "40 ft.", "description": "An owlbear's ferocity, aggression, and hunger are legendary. These creatures hunt anything they can catch and devour." },
+    { "name": "Veteran", "type": "Humanoid", "cr": "3", "ac": "17", "hp": "58 (9d8 + 18)", "speed": "30 ft.", "description": "Veterans are professional fighters who have seen many battles. They serve as guards, mercenaries, or retired adventurers." },
+    { "name": "Wererat", "type": "Humanoid", "cr": "3", "ac": "12", "hp": "33 (6d8 + 6)", "speed": "30 ft.", "description": "A humanoid cursed with rat lycanthropy, able to assume rat or hybrid forms." }
+  ],
+  "CR 4": [
+    { "name": "Banshee", "type": "Undead", "cr": "4", "ac": "12", "hp": "58 (13d8)", "speed": "0 ft., fly 40 ft. (hover)", "description": "A banshee is the spirit of an evil elf woman. Her keening wail can kill those who hear it." },
+    { "name": "Elephant", "type": "Beast", "cr": "4", "ac": "12", "hp": "76 (8d12 + 24)", "speed": "40 ft.", "description": "A massive pachyderm with tusks and a prehensile trunk. Elephants are dangerous when threatened." },
+    { "name": "Ettin", "type": "Giant", "cr": "4", "ac": "12", "hp": "85 (10d10 + 30)", "speed": "40 ft.", "description": "An ettin is a two-headed giant that constantly argues with itself. Each head has its own personality." },
+    { "name": "Ghost", "type": "Undead", "cr": "4", "ac": "11", "hp": "45 (10d8)", "speed": "0 ft., fly 40 ft. (hover)", "description": "A ghost is the soul of a once-living creature, bound to haunt a specific location, creature, or object." },
+    { "name": "Lamia", "type": "Monstrosity", "cr": "4", "ac": "13", "hp": "97 (13d10 + 26)", "speed": "30 ft.", "description": "Lamias are desert-dwelling monsters with the upper bodies of humanoids and the lower bodies of lions." },
+    { "name": "Wereboar", "type": "Humanoid", "cr": "4", "ac": "10 (11 in hybrid form)", "hp": "78 (12d8 + 24)", "speed": "30 ft. (40 ft. in boar form)", "description": "A humanoid cursed with boar lycanthropy, known for aggressive and territorial behavior." }
+  ],
+  "CR 5": [
+    { "name": "Air Elemental", "type": "Elemental", "cr": "5", "ac": "15", "hp": "90 (12d10 + 24)", "speed": "0 ft., fly 90 ft. (hover)", "description": "An air elemental is a funneling cloud of whirling air with a vague humanoid shape." },
+    { "name": "Barbed Devil", "type": "Fiend", "cr": "5", "ac": "15", "hp": "110 (13d8 + 52)", "speed": "30 ft.", "description": "Barbed devils serve as guards and lackeys in Hell. They delight in causing pain with their piercing spines." },
+    { "name": "Bulette", "type": "Monstrosity", "cr": "5", "ac": "17", "hp": "94 (9d10 + 45)", "speed": "40 ft., burrow 40 ft.", "description": "A bulette is a massive predator that burrows through earth and stone. Also known as a land shark." },
+    { "name": "Earth Elemental", "type": "Elemental", "cr": "5", "ac": "17", "hp": "126 (12d10 + 60)", "speed": "30 ft., burrow 30 ft.", "description": "An earth elemental is a massive creature of animated earth and stone." },
+    { "name": "Fire Elemental", "type": "Elemental", "cr": "5", "ac": "13", "hp": "102 (12d10 + 36)", "speed": "50 ft.", "description": "A fire elemental is a moving pillar of flame that sets everything it touches ablaze." },
+    { "name": "Flesh Golem", "type": "Construct", "cr": "5", "ac": "9", "hp": "93 (11d8 + 44)", "speed": "30 ft.", "description": "A flesh golem is assembled from the parts of multiple corpses and animated through dark magic." },
+    { "name": "Troll", "type": "Giant", "cr": "5", "ac": "15", "hp": "84 (8d10 + 40)", "speed": "30 ft.", "description": "Trolls are fearsome creatures with an incredible ability to regenerate. Only fire and acid can prevent their healing." },
+    { "name": "Water Elemental", "type": "Elemental", "cr": "5", "ac": "14", "hp": "114 (12d10 + 48)", "speed": "30 ft., swim 90 ft.", "description": "A water elemental is a crashing wave of water in a roughly humanoid shape." },
+    { "name": "Wraith", "type": "Undead", "cr": "5", "ac": "13", "hp": "67 (9d8 + 27)", "speed": "0 ft., fly 60 ft. (hover)", "description": "A wraith is malice incarnate, formed from the spirit of a powerful evil creature that refused to pass on." }
+  ],
+  "CR 6": [
+    { "name": "Chimera", "type": "Monstrosity", "cr": "6", "ac": "14", "hp": "114 (12d10 + 48)", "speed": "30 ft., fly 60 ft.", "description": "A chimera has the heads of a lion, dragon, and goat, the wings of a dragon, and the body of a lion." },
+    { "name": "Cyclops", "type": "Giant", "cr": "6", "ac": "14", "hp": "138 (12d12 + 60)", "speed": "30 ft.", "description": "Cyclopes are one-eyed giants who live as herders and craftsmen. Despite their size, they have poor depth perception." },
+    { "name": "Drider", "type": "Monstrosity", "cr": "6", "ac": "19", "hp": "123 (13d10 + 52)", "speed": "30 ft., climb 30 ft.", "description": "Driders are drow transformed by Lolth as punishment. They have the upper body of a drow and the lower body of a spider." },
+    { "name": "Galeb Duhr", "type": "Elemental", "cr": "6", "ac": "16", "hp": "85 (9d8 + 45)", "speed": "15 ft. (30 ft. when rolling)", "description": "Galeb duhrs are boulder-like elementals that can animate the rocks around them." },
+    { "name": "Invisible Stalker", "type": "Elemental", "cr": "6", "ac": "14", "hp": "104 (16d8 + 32)", "speed": "50 ft., fly 50 ft. (hover)", "description": "An invisible stalker is an air elemental summoned to track down and kill a specific target." },
+    { "name": "Medusa", "type": "Monstrosity", "cr": "6", "ac": "15", "hp": "127 (17d8 + 51)", "speed": "30 ft.", "description": "A medusa has living venomous snakes for hair. Her gaze can turn creatures to stone." },
+    { "name": "Wyvern", "type": "Dragon", "cr": "6", "ac": "13", "hp": "110 (13d10 + 39)", "speed": "20 ft., fly 80 ft.", "description": "Wyverns are aggressive dragon-kin with venomous stingers at the end of their tails." }
+  ],
+  "CR 7": [
+    { "name": "Giant Ape", "type": "Beast", "cr": "7", "ac": "12", "hp": "157 (15d12 + 60)", "speed": "40 ft., climb 40 ft.", "description": "A massive primate of great strength and intelligence." },
+    { "name": "Oni", "type": "Giant", "cr": "7", "ac": "16", "hp": "110 (13d10 + 39)", "speed": "30 ft., fly 30 ft.", "description": "Oni are evil spirits that take humanoid form. They delight in destruction and can regenerate from wounds." },
+    { "name": "Shield Guardian", "type": "Construct", "cr": "7", "ac": "17", "hp": "142 (15d10 + 60)", "speed": "30 ft.", "description": "A shield guardian is a magical construct created to protect a spellcaster." },
+    { "name": "Stone Giant", "type": "Giant", "cr": "7", "ac": "17", "hp": "126 (11d12 + 55)", "speed": "40 ft.", "description": "Stone giants are artistic and reclusive, preferring to live in mountain caves far from civilization." },
+    { "name": "Young Black Dragon", "type": "Dragon", "cr": "7", "ac": "18", "hp": "127 (15d10 + 45)", "speed": "40 ft., fly 80 ft., swim 40 ft.", "description": "Black dragons are the most evil-tempered and vile of chromatic dragons. They dwell in swamps." }
+  ],
+  "CR 8": [
+    { "name": "Assassin", "type": "Humanoid", "cr": "8", "ac": "15", "hp": "78 (12d8 + 24)", "speed": "30 ft.", "description": "Professional killers who specialize in eliminating targets quickly and quietly." },
+    { "name": "Chain Devil", "type": "Fiend", "cr": "8", "ac": "16", "hp": "85 (10d8 + 40)", "speed": "30 ft.", "description": "Chain devils are jailers and torturers in the Nine Hells. They are covered in animated chains." },
+    { "name": "Cloaker", "type": "Aberration", "cr": "8", "ac": "14", "hp": "78 (12d10 + 12)", "speed": "10 ft., fly 40 ft.", "description": "Cloakers are sinister aberrations that resemble large flying manta rays. They engulf prey in their wings." },
+    { "name": "Frost Giant", "type": "Giant", "cr": "8", "ac": "15", "hp": "138 (12d12 + 60)", "speed": "40 ft.", "description": "Frost giants are brutal warriors who dwell in icy mountains and frozen wastelands." },
+    { "name": "Hydra", "type": "Monstrosity", "cr": "8", "ac": "15", "hp": "172 (15d12 + 75)", "speed": "30 ft., swim 30 ft.", "description": "A hydra is a reptilian horror with multiple heads. When one head is cut off, two more grow in its place unless the wound is cauterized." },
+    { "name": "Mind Flayer", "type": "Aberration", "cr": "8", "ac": "15", "hp": "71 (13d8 + 13)", "speed": "30 ft.", "description": "Mind flayers, also called illithids, are alien creatures with psionic powers. They feed on the brains of sentient creatures." },
+    { "name": "Young Green Dragon", "type": "Dragon", "cr": "8", "ac": "18", "hp": "136 (16d10 + 48)", "speed": "40 ft., fly 80 ft., swim 40 ft.", "description": "Green dragons are cunning and duplicitous. They dwell in ancient forests." }
+  ],
+  "CR 9": [
+    { "name": "Bone Devil", "type": "Fiend", "cr": "9", "ac": "19", "hp": "142 (15d10 + 60)", "speed": "40 ft., fly 40 ft.", "description": "Bone devils are the spies and hunters of the Nine Hells. They track down souls that try to escape." },
+    { "name": "Clay Golem", "type": "Construct", "cr": "9", "ac": "14", "hp": "133 (14d10 + 56)", "speed": "20 ft.", "description": "Clay golems are powerful constructs that can only be harmed by certain types of magic." },
+    { "name": "Cloud Giant", "type": "Giant", "cr": "9", "ac": "14", "hp": "200 (16d12 + 96)", "speed": "40 ft.", "description": "Cloud giants live in castles among the clouds. They are haughty and consider themselves superior to other giants." },
+    { "name": "Fire Giant", "type": "Giant", "cr": "9", "ac": "18", "hp": "162 (13d12 + 78)", "speed": "30 ft.", "description": "Fire giants are master smiths who dwell in volcanic mountains. They are militaristic and honor-bound." },
+    { "name": "Treant", "type": "Plant", "cr": "9", "ac": "16", "hp": "138 (12d12 + 60)", "speed": "30 ft.", "description": "Treants are ancient tree-like creatures that protect forests. They can animate other trees to fight alongside them." },
+    { "name": "Young Blue Dragon", "type": "Dragon", "cr": "9", "ac": "18", "hp": "152 (16d10 + 64)", "speed": "40 ft., fly 80 ft., burrow 20 ft.", "description": "Blue dragons are vain and territorial. They lair in deserts and use lightning breath." }
+  ],
+  "CR 10": [
+    { "name": "Aboleth", "type": "Aberration", "cr": "10", "ac": "17", "hp": "135 (18d10 + 36)", "speed": "10 ft., swim 40 ft.", "description": "Aboleths are ancient creatures that predate the gods. They dwell in deep waters and enslave other creatures with their psychic powers." },
+    { "name": "Deva", "type": "Celestial", "cr": "10", "ac": "17", "hp": "136 (16d8 + 64)", "speed": "30 ft., fly 90 ft.", "description": "Devas are angelic beings that serve as messengers and warriors for the gods of good." },
+    { "name": "Guardian Naga", "type": "Monstrosity", "cr": "10", "ac": "18", "hp": "127 (15d10 + 45)", "speed": "40 ft.", "description": "Guardian nagas are benevolent serpentine creatures that protect sacred places and knowledge." },
+    { "name": "Stone Golem", "type": "Construct", "cr": "10", "ac": "17", "hp": "178 (17d10 + 85)", "speed": "30 ft.", "description": "Stone golems are powerful constructs carved from stone and animated through magic." },
+    { "name": "Young Red Dragon", "type": "Dragon", "cr": "10", "ac": "18", "hp": "178 (17d10 + 85)", "speed": "40 ft., climb 40 ft., fly 80 ft.", "description": "Red dragons are the most covetous and arrogant of chromatic dragons. They dwell in mountains." }
+  ],
+  "CR 11+": [
+    { "name": "Behir", "type": "Monstrosity", "cr": "11", "ac": "17", "hp": "168 (16d12 + 64)", "speed": "50 ft., climb 40 ft.", "description": "A behir is a serpentine monster with multiple legs that can swallow creatures whole and breathe lightning." },
+    { "name": "Horned Devil", "type": "Fiend", "cr": "11", "ac": "18", "hp": "178 (17d10 + 85)", "speed": "20 ft., fly 60 ft.", "description": "Horned devils are elite soldiers in the armies of Hell. They are covered in sharp horns and scales." },
+    { "name": "Remorhaz", "type": "Monstrosity", "cr": "11", "ac": "17", "hp": "195 (17d12 + 85)", "speed": "30 ft., burrow 20 ft.", "description": "A remorhaz is a massive centipede-like creature that generates intense heat. It dwells in arctic regions." },
+    { "name": "Roc", "type": "Monstrosity", "cr": "11", "ac": "15", "hp": "248 (16d20 + 80)", "speed": "20 ft., fly 120 ft.", "description": "A roc is a gargantuan bird of prey capable of carrying elephants in its talons." },
+    { "name": "Efreeti", "type": "Elemental", "cr": "11", "ac": "17", "hp": "200 (16d10 + 112)", "speed": "40 ft., fly 60 ft.", "description": "Efreet are genies from the Elemental Plane of Fire. They are arrogant and cruel." },
+    { "name": "Adult Black Dragon", "type": "Dragon", "cr": "14", "ac": "19", "hp": "195 (17d12 + 85)", "speed": "40 ft., fly 80 ft., swim 40 ft.", "description": "Adult black dragons are among the most evil of chromatic dragons. They dwell in swamps and breathe acid." },
+    { "name": "Beholder", "type": "Aberration", "cr": "13", "ac": "18", "hp": "180 (19d10 + 76)", "speed": "0 ft., fly 20 ft. (hover)", "description": "A beholder is a floating orb of flesh with a large central eye and many smaller eyestalks, each capable of producing magical rays." },
+    { "name": "Adult Blue Dragon", "type": "Dragon", "cr": "16", "ac": "19", "hp": "225 (18d12 + 108)", "speed": "40 ft., fly 80 ft., burrow 30 ft.", "description": "Adult blue dragons are vain and territorial. They lair in deserts and breathe lightning." },
+    { "name": "Adult Green Dragon", "type": "Dragon", "cr": "15", "ac": "19", "hp": "207 (18d12 + 90)", "speed": "40 ft., fly 80 ft., swim 40 ft.", "description": "Adult green dragons are cunning and manipulative. They dwell in forests and breathe poison." },
+    { "name": "Adult Red Dragon", "type": "Dragon", "cr": "17", "ac": "19", "hp": "256 (19d12 + 133)", "speed": "40 ft., climb 40 ft., fly 80 ft.", "description": "Adult red dragons are the most powerful and feared of chromatic dragons. They breathe fire." },
+    { "name": "Lich", "type": "Undead", "cr": "21", "ac": "17", "hp": "135 (18d8 + 54)", "speed": "30 ft.", "description": "A lich is a powerful undead spellcaster who has achieved immortality by binding their soul to a phylactery." },
+    { "name": "Ancient Black Dragon", "type": "Dragon", "cr": "21", "ac": "22", "hp": "367 (21d20 + 147)", "speed": "40 ft., fly 80 ft., swim 40 ft.", "description": "Ancient black dragons are among the oldest and most powerful evil dragons in existence." },
+    { "name": "Ancient Red Dragon", "type": "Dragon", "cr": "24", "ac": "22", "hp": "546 (28d20 + 252)", "speed": "40 ft., climb 40 ft., fly 80 ft.", "description": "Ancient red dragons are the apex predators of the dragon world, capable of destroying entire kingdoms." },
+    { "name": "Tarrasque", "type": "Monstrosity", "cr": "30", "ac": "25", "hp": "676 (33d20 + 330)", "speed": "40 ft.", "description": "The tarrasque is possibly the most dreaded monster of all. It is a force of nature that exists only to destroy." }
+  ]
+}
