@@ -34,10 +34,20 @@ export function useWindowWidth() {
     if (windowWidth >= 2400) return '-320px'; // 1440p
     return '-260px'; // 1080p
   };
+
+  /**
+   * Get card scale based on screen resolution
+   * @returns Scale multiplier appropriate for current screen size
+   */
+  const getCardScale = () => {
+    if (windowWidth >= 2400) return 1.35; // 1440p and above
+    return 1.2; // 1080p
+  };
   
   return {
     windowWidth,
     getTranslateY,
     getSelectedTranslateY,
+    getCardScale,
   };
 }

@@ -86,6 +86,9 @@ export function getTraitStyle(traitName: string): TraitStyle {
   if (traitLower.includes('hellish') || traitLower.includes('fire')) {
     return { icon: '/images/passives/icons/hellish-resistance.png', abbr: '🔥', color: '#dc2626', bgColor: '#7f1d1d' };
   }
+  if (traitLower.includes('dwarven resilience')) {
+    return { icon: '/images/passives/icons/dwarven-resilience.png', abbr: '🛡', color: '#d97706', bgColor: '#78350f' };
+  }
   if (traitLower.includes('infernal') || traitLower.includes('legacy')) {
     return { icon: null, abbr: '😈', color: '#f97316', bgColor: '#7c2d12' };
   }
@@ -109,6 +112,10 @@ export function getTraitStyle(traitName: string): TraitStyle {
   }
   if (traitLower.includes('brave')) {
     return { icon: null, abbr: '⚔️', color: '#eab308', bgColor: '#713f12' };
+  }
+  // Stonecunning: use the provided icon
+  if (traitLower.includes('stonecunning')) {
+    return { icon: '/images/passives/icons/stonecunning.png', abbr: '🪨', color: '#b8b8b8', bgColor: '#3b3b3b' };
   }
   if (traitLower.includes('stone') || traitLower.includes('cunning')) {
     return { icon: null, abbr: '🪨', color: '#78716c', bgColor: '#292524' };

@@ -5,16 +5,22 @@ import { useGame } from '@/context/GameContext';
 import Sidebar from '@/components/layout/Sidebar';
 import {
   RaceCard,
-  BloodlineCard,
-  LineageCard,
-  DetailsPanel,
-  HelpPanel
+  SelectedBloodlineCard,
+  FannedBloodlineCard,
+  SelectedLineageCard,
+  FannedLineageCard,
+  AbilitiesPanel,
+  HelpPanel,
+  LineageInfoModal,
+  shouldShowLineageInfoModal
 } from '@/components/character-forge';
+import { MobileRaceCarousel } from '@/components/character-forge/mobile';
 import {
   useCarousel,
   useRaceSelection,
   useSubraceSelection,
-  useRacesData
+  useRacesData,
+  useDeviceType
 } from '@/hooks';
 import { calculateCardStyle } from '@/lib/cardStyles';
 import { getRaceBackgroundImage } from '@/lib/imageUtils';
@@ -175,6 +181,7 @@ function getClassImagePath(className: string, gender: 'male' | 'female' | null, 
 
 export default function CharacterForgePage() {
   const { selectedGame } = useGame();
+  const { isMobile, hasMounted } = useDeviceType();
   
   // Fetch races data (includes all races, even hidden ones for lookup)
   const { races: allRaces, loading } = useRacesData({ selectedGame });
@@ -503,6 +510,23 @@ export default function CharacterForgePage() {
     handleBackToGenderSelection
   } = useRaceSelection({ races: allRaces }); // Use allRaces for selection logic
 
+  // Selected size state for races that can choose (2024 rules)
+  const [selectedSize, setSelectedSize] = useState<'Small' | 'Medium'>('Medium');
+
+  // Lineage info modal state
+  const [showLineageInfoModal, setShowLineageInfoModal] = useState(false);
+
+  // Show lineage info modal when entering lineage mode (if not dismissed)
+  useEffect(() => {
+    if (viewMode === 'lineage' && shouldShowLineageInfoModal()) {
+      // Small delay so the view transition happens first
+      const timer = setTimeout(() => {
+        setShowLineageInfoModal(true);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [viewMode]);
+
   // Filter subraces - remove non-CC bloodlines (Baalzebul, Zariel) in bloodline mode
   // They are allowed in lineage mode
   const filteredSubraces = useMemo(() => {
@@ -613,6 +637,143 @@ export default function CharacterForgePage() {
     return getRaceBackgroundImage(activeRace);
   }, [activeRace, activeIndex, linkedRaceToggles, allRaces, showClassSelection, genderTransitionPhase]);
 
+  // Handler for toggling linked race on mobile
+  const handleToggleLinkedRace = useCallback((index: number) => {
+    setLinkedRaceToggles(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  }, []);
+
+  // Track current mobile carousel index for help bar
+  const [mobileRaceIndex, setMobileRaceIndex] = useState(0);
+  const currentMobileRace = races[mobileRaceIndex];
+  const showingLinkedOnMobile = linkedRaceToggles[mobileRaceIndex] || false;
+  const mobileLinkedRace = currentMobileRace?.linkedRace 
+    ? allRaces.find(r => r.name === currentMobileRace.linkedRace) 
+    : null;
+  const displayedMobileRace = showingLinkedOnMobile && mobileLinkedRace ? mobileLinkedRace : currentMobileRace;
+
+  // Show loading state until hydration is complete to prevent hydration mismatch
+  if (!hasMounted) {
+    return (
+      <div 
+        style={{ 
+          display: 'flex',
+          height: '100vh',
+          width: '100vw',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#0a0a0a',
+          backgroundImage: `url(${backgroundImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
+        <p style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Loading...</p>
+      </div>
+    );
+  }
+
+  // Mobile Layout
+  if (isMobile) {
+    return (
+      <div 
+        style={{ 
+          display: 'flex', 
+          flexDirection: 'column',
+          height: '100dvh',
+          width: '100vw',
+          overflow: 'hidden',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          backgroundImage: `url(${backgroundImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          touchAction: 'none',
+          overscrollBehavior: 'none'
+        }}
+      >
+        {/* Mobile Header */}
+        <div 
+          style={{
+            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            padding: '12px 20px',
+            textAlign: 'center',
+            flexShrink: 0,
+            height: '70px',
+            boxSizing: 'border-box'
+          }}
+        >
+          <h1 style={{ 
+            fontSize: '22px', 
+            fontWeight: 'bold', 
+            color: '#fff',
+            marginBottom: '2px'
+          }}>
+            Character Forge
+          </h1>
+          <p style={{ 
+            fontSize: '13px', 
+            color: 'rgba(255, 255, 255, 0.6)'
+          }}>
+            Choose your Race
+          </p>
+        </div>
+
+        {/* Mobile Race Carousel - calc height to fit between header and help bar */}
+        <div style={{ 
+          height: 'calc(100dvh - 70px - 40px)',
+          overflow: 'hidden', 
+          position: 'relative'
+        }}>
+          {loading ? (
+            <div style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <p style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Loading races...</p>
+            </div>
+          ) : (
+            <MobileRaceCarousel
+              races={races}
+              allRaces={allRaces}
+              onSelectRace={handleSelectRace}
+              linkedRaceToggles={linkedRaceToggles}
+              onToggleLinkedRace={handleToggleLinkedRace}
+              onIndexChange={setMobileRaceIndex}
+            />
+          )}
+        </div>
+
+        {/* Mobile Help Bar */}
+        <div
+          style={{
+            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            padding: '16px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            height: '40px',
+            flexShrink: 0,
+            boxSizing: 'border-box'
+          }}
+        >
+          {/* Content will go here */}
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop Layout
   return (
     <div 
       style={{ 
@@ -628,8 +789,8 @@ export default function CharacterForgePage() {
       }}
     >
       <Sidebar />
-      <main style={{ flex: 1, overflow: 'visible', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
           {loading ? (
             <div className="text-center">
               <p className="text-gray-300">Loading races...</p>
@@ -704,6 +865,7 @@ export default function CharacterForgePage() {
               className="relative" 
               style={{ 
                 flex: 1,
+                minHeight: 0,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -721,44 +883,64 @@ export default function CharacterForgePage() {
               onTouchEnd={handleTouchEnd}
               onWheel={handleWheel}
             >
-              {/* Previous Arrow */}
-              <button
-                onClick={handlePrev}
-                onMouseDown={(e) => e.stopPropagation()}
-                style={{
-                  position: 'absolute',
-                  left: '10%',
-                  zIndex: 200,
-                  background: 'rgba(0,0,0,0.6)',
-                  border: '2px solid rgba(255,255,255,0.3)',
-                  borderRadius: '50%',
-                  width: '50px',
-                  height: '50px',
-                  color: '#fff',
-                  fontSize: '24px',
-                  cursor: 'pointer',
-                  display: selectionAnimating ? 'none' : 'flex',
+              {/* Flex container for cards and details panel */}
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                width: '100%',
+                height: '100%',
+                gap: '0'
+              }}>
+                {/* Left Column - Cards Section */}
+                <div style={{ 
+                  flex: '1',
+                  display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                ‹
-              </button>
-
-              {/* Cards Container */}
-              <div 
-                className="relative"
-                style={{ 
-                  width: '100%',
+                  justifyContent: 'center',
+                  position: 'relative',
                   height: '100%',
-                  overflow: 'visible'
-                }}
-              >
-                {/* Center point for cards */}
-                <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
-                  <div style={{ position: 'relative', width: 0, height: 0, overflow: 'visible' }}>
-                  {/* Race Cards - hidden when in class selection */}
-                  {!showClassSelection && races.map((race, index) => {
+                  overflow: 'visible',
+                  minWidth: 0
+                }}>
+                  {/* Previous Arrow */}
+                  <button
+                    onClick={handlePrev}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    style={{
+                      position: 'absolute',
+                      left: selectionAnimating ? '-80px' : '10%',
+                      zIndex: 200,
+                      background: 'rgba(0,0,0,0.6)',
+                      border: '2px solid rgba(255,255,255,0.3)',
+                      borderRadius: '50%',
+                      width: '50px',
+                      height: '50px',
+                      color: '#fff',
+                      fontSize: '24px',
+                      cursor: 'pointer',
+                      display: selectionAnimating ? 'none' : 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    ‹
+                  </button>
+
+                  {/* Cards Container */}
+                  <div 
+                    className="relative"
+                    style={{ 
+                      width: '100%',
+                      height: '100%',
+                      overflow: 'visible'
+                    }}
+                  >
+                    {/* Center point for cards */}
+                    <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
+                      <div style={{ position: 'relative', width: 0, height: 0, overflow: 'visible' }}>
+                      {/* Race Cards - hidden when in class selection */}
+                      {!showClassSelection && races.map((race, index) => {
                     // Find linked race from allRaces (includes hidden races)
                     const linkedRace = race.linkedRace 
                       ? allRaces.find(r => r.name === race.linkedRace) 
@@ -800,8 +982,8 @@ export default function CharacterForgePage() {
                       {filteredSubraces.map((subrace, index) => {
                         if (index === selectedSubraceIndex) return null;
                         
-                        return (
-                          <BloodlineCard
+                        return viewMode === 'bloodline' ? (
+                          <FannedBloodlineCard
                             key={subrace.name}
                             bloodline={subrace}
                             index={index}
@@ -812,69 +994,123 @@ export default function CharacterForgePage() {
                             cyclingOutCard={cyclingOutCard}
                             bloodlineCardsVisible={subraceCardsVisible}
                             exitDirection={subraceExitDirection}
-                            viewMode={viewMode}
                             parentRace={selectedRaceObject!}
                             onBloodlineClick={handleSubraceClick}
                             onBloodlineDirectSelect={handleSubraceDirectSelect}
                             onMouseEnter={setHoveredSubrace}
                             onMouseLeave={() => setHoveredSubrace(null)}
+                            selectedSize={selectedSize}
+                          />
+                        ) : (
+                          <FannedLineageCard
+                            key={subrace.name}
+                            lineage={subrace}
+                            index={index}
+                            selectedLineageIndex={selectedSubraceIndex}
+                            totalLineages={filteredSubraces.length}
+                            isHovered={hoveredSubrace === index}
+                            isCardCycling={isCardCycling}
+                            cyclingOutCard={cyclingOutCard}
+                            lineageCardsVisible={subraceCardsVisible}
+                            exitDirection={subraceExitDirection}
+                            parentRace={selectedRaceObject!}
+                            onLineageClick={handleSubraceClick}
+                            onLineageDirectSelect={handleSubraceDirectSelect}
+                            onMouseEnter={setHoveredSubrace}
+                            onMouseLeave={() => setHoveredSubrace(null)}
+                            selectedSize={selectedSize}
                           />
                         );
                       })}
                       
-                      {/* Main selected lineage card */}
+                      {/* Main selected card */}
                       {filteredSubraces[selectedSubraceIndex] && (
-                        <LineageCard
-                          lineage={filteredSubraces[selectedSubraceIndex]}
-                          parentRace={selectedRaceObject!}
-                          viewMode={viewMode}
-                          cyclingOutCard={cyclingOutCard}
-                          selectedLineageIndex={selectedSubraceIndex}
-                          lineageCardsVisible={subraceCardsVisible}
-                          isTransitioningOut={isTransitioningToClass}
-                          exitDirection={subraceExitDirection}
-                          onConfirm={() => {
-                            handleConfirmSubrace(filteredSubraces[selectedSubraceIndex]);
-                          }}
-                        />
+                        viewMode === 'bloodline' ? (
+                          <SelectedBloodlineCard
+                            key={`bloodline-${filteredSubraces[selectedSubraceIndex].name}-${selectedSubraceIndex}`}
+                            bloodline={filteredSubraces[selectedSubraceIndex]}
+                            parentRace={selectedRaceObject!}
+                            cyclingOutCard={cyclingOutCard}
+                            selectedBloodlineIndex={selectedSubraceIndex}
+                            bloodlineCardsVisible={subraceCardsVisible}
+                            isTransitioningOut={isTransitioningToClass}
+                            exitDirection={subraceExitDirection}
+                            onConfirm={() => {
+                              handleConfirmSubrace(filteredSubraces[selectedSubraceIndex]);
+                            }}
+                            selectedSize={selectedSize}
+                          />
+                        ) : (
+                          <SelectedLineageCard
+                            key={`lineage-${filteredSubraces[selectedSubraceIndex].name}-${selectedSubraceIndex}`}
+                            lineage={filteredSubraces[selectedSubraceIndex]}
+                            parentRace={selectedRaceObject!}
+                            cyclingOutCard={cyclingOutCard}
+                            selectedLineageIndex={selectedSubraceIndex}
+                            lineageCardsVisible={subraceCardsVisible}
+                            isTransitioningOut={isTransitioningToClass}
+                            exitDirection={subraceExitDirection}
+                            onConfirm={() => {
+                              handleConfirmSubrace(filteredSubraces[selectedSubraceIndex]);
+                            }}
+                            selectedSize={selectedSize}
+                          />
+                        )
                       )}
-                      
-                      {/* Details Panel - inside same container as cards so they share origin */}
-                      <DetailsPanel
-                        bloodline={filteredSubraces[selectedSubraceIndex]}
-                        parentRace={selectedRaceObject!}
-                        viewMode={viewMode}
-                        showDetailsPanel={showInfoPanel && !isTransitioningToClass}
-                      />
                     </>
                   )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              {/* Next Arrow */}
-              <button
-                onClick={handleNext}
-                onMouseDown={(e) => e.stopPropagation()}
-                style={{
-                  position: 'absolute',
-                  right: '10%',
-                  zIndex: 200,
-                  background: 'rgba(0,0,0,0.6)',
-                  border: '2px solid rgba(255,255,255,0.3)',
-                  borderRadius: '50%',
-                  width: '50px',
-                  height: '50px',
-                  color: '#fff',
-                  fontSize: '24px',
-                  cursor: 'pointer',
-                  display: selectionAnimating ? 'none' : 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                ›
-              </button>
+                  {/* Next Arrow */}
+                  <button
+                    onClick={handleNext}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    style={{
+                      position: 'absolute',
+                      right: selectionAnimating ? '-80px' : '10%',
+                      zIndex: 200,
+                      background: 'rgba(0,0,0,0.6)',
+                      border: '2px solid rgba(255,255,255,0.3)',
+                      borderRadius: '50%',
+                      width: '50px',
+                      height: '50px',
+                      color: '#fff',
+                      fontSize: '24px',
+                      cursor: 'pointer',
+                      display: selectionAnimating ? 'none' : 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    ›
+                  </button>
+                </div>
+
+                {/* Right Column - Details Panel */}
+                {selectionAnimating && filteredSubraces.length > 0 && !showClassSelection && !showGenderSelection && (
+                  <div style={{
+                    flex: '2',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'center',
+                    height: '100%',
+                    overflow: 'hidden',
+                    minWidth: 0,
+                    padding: '50px 0'
+                  }}>
+                    <AbilitiesPanel
+                      bloodline={filteredSubraces[selectedSubraceIndex]}
+                      parentRace={selectedRaceObject!}
+                      viewMode={viewMode}
+                      showAbilitiesPanel={showInfoPanel && !isTransitioningToClass}
+                      selectedSize={selectedSize}
+                      onSizeChange={setSelectedSize}
+                    />
+                  </div>
+                )}
+              </div>
 
               {/* Gender Selection */}
               {showGenderSelection && confirmedSubrace && (
@@ -1732,133 +1968,39 @@ export default function CharacterForgePage() {
 
         {/* Bottom Info Bar - only show in subrace/gender/class selection modes */}
         {(selectionAnimating || showGenderSelection || showClassSelection) && (
-        <div style={{
-          backgroundColor: 'rgba(0,0,0,0.8)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          padding: '16px 24px',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderLeft: 'none',
-          borderRight: 'none',
-          borderBottom: 'none',
-          flexShrink: 0,
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          minHeight: '60px'
-        }}>
-          {/* Back Button */}
-          <div>
-            {selectionAnimating && !showClassSelection && !showGenderSelection && !isTransitioningToClass && (
-              <button
-                onClick={handleBack}
-                style={{
-                  background: 'transparent',
-                  border: '2px solid rgba(255, 107, 53, 0.5)',
-                  borderRadius: '8px',
-                  padding: '10px 20px',
-                  color: '#ff6b35',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 107, 53, 0.2)';
-                  e.currentTarget.style.borderColor = '#ff6b35';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.borderColor = 'rgba(255, 107, 53, 0.5)';
-                }}
-              >
-                ← Back to Races
-              </button>
-            )}
-            {showGenderSelection && genderTransitionPhase === 'idle' && (
-              <button
-                onClick={handleBackToGenderSelection}
-                style={{
-                  background: 'transparent',
-                  border: '2px solid rgba(255, 107, 53, 0.5)',
-                  borderRadius: '8px',
-                  padding: '10px 20px',
-                  color: '#ff6b35',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 107, 53, 0.2)';
-                  e.currentTarget.style.borderColor = '#ff6b35';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.borderColor = 'rgba(255, 107, 53, 0.5)';
-                }}
-              >
-                ← Back to {viewMode === 'lineage' ? 'Lineages' : 'Bloodlines'}
-              </button>
-            )}
-            {showClassSelection && (
-              <button
-                onClick={handleBackToRaceSelection}
-                style={{
-                  background: 'transparent',
-                  border: '2px solid rgba(255, 107, 53, 0.5)',
-                  borderRadius: '8px',
-                  padding: '10px 20px',
-                  color: '#ff6b35',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 107, 53, 0.2)';
-                  e.currentTarget.style.borderColor = '#ff6b35';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.borderColor = 'rgba(255, 107, 53, 0.5)';
-                }}
-              >
-                ← Back to Gender
-              </button>
-            )}
-          </div>
-
-          {/* Info Text */}
-          <p style={{ 
-            color: 'rgba(255, 255, 255, 0.6)', 
-            fontSize: '14px',
-            margin: 0,
-            textAlign: 'right',
-            flex: 1,
-            paddingLeft: '24px'
-          }}>
-            {showClassSelection 
-              ? 'Select a class that defines your combat style, abilities, and role in the party.'
-              : showGenderSelection 
-                ? 'Choose your character\'s gender to customize their appearance.'
-                : selectionAnimating 
-                  ? `Explore ${viewMode === 'lineage' ? 'lineages' : 'bloodlines'} to discover unique abilities and traits for your character.`
-                  : ''
+          <HelpPanel
+            mode={showClassSelection ? 'class' : showGenderSelection ? 'gender' : 'bloodline'}
+            viewMode={viewMode}
+            onBack={
+              showClassSelection 
+                ? handleBackToRaceSelection 
+                : showGenderSelection && genderTransitionPhase === 'idle'
+                  ? handleBackToGenderSelection
+                  : selectionAnimating && !showClassSelection && !showGenderSelection && !isTransitioningToClass
+                    ? handleBack
+                    : undefined
             }
-          </p>
-        </div>
+            backLabel={
+              showClassSelection 
+                ? 'Back to Gender' 
+                : showGenderSelection 
+                  ? `Back to ${viewMode === 'lineage' ? 'Lineages' : 'Bloodlines'}`
+                  : 'Back to Races'
+            }
+            showBackButton={
+              showClassSelection || 
+              (showGenderSelection && genderTransitionPhase === 'idle') ||
+              (selectionAnimating && !showClassSelection && !showGenderSelection && !isTransitioningToClass)
+            }
+            isTransitioning={isTransitioningToClass}
+          />
         )}
+
+        {/* Lineage Info Modal - shows when entering lineage mode */}
+        <LineageInfoModal
+          isOpen={showLineageInfoModal}
+          onClose={() => setShowLineageInfoModal(false)}
+        />
       </main>
     </div>
   );

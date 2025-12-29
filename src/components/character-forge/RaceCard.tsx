@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Race } from '@/types/characterForge';
-import { getRaceProfileImage } from '@/lib/imageUtils';
+import { getRaceProfileImage, getRaceLayerImage } from '@/lib/imageUtils';
 
 interface RaceCardProps {
   race: Race;
@@ -20,6 +20,7 @@ interface RaceCardProps {
   onToggleLinkedRace?: () => void;
   level?: number;
   onRightClickZoomChange?: (isZoomed: boolean) => void;
+  isMobile?: boolean;
 }
 
 // Animation states for linked race swap
@@ -40,7 +41,8 @@ export default function RaceCard({
   showingLinkedRace = false,
   onToggleLinkedRace,
   level = 1,
-  onRightClickZoomChange
+  onRightClickZoomChange,
+  isMobile = false
 }: RaceCardProps) {
   const hasLinkedRace = !!race.linkedRace && !!linkedRace;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -237,16 +239,115 @@ export default function RaceCard({
   // At 1440p (2560px): ~400x693px  
   // At 4K (3840px): ~600x1040px
   // Using 15.6vw width maintains ~same visual size across resolutions
-  const cardWidth = 'min(15.6vw, 600px)';
-  const cardHeight = 'min(27vw, 1040px)';
+  // Mobile uses fixed pixel sizes for crisp rendering
+  const cardWidth = isMobile ? '323px' : 'min(15.6vw, 600px)';
+  const cardHeight = isMobile ? '561px' : 'min(27vw, 1040px)';
 
   // Calculate light reflection position based on tilt
   const getLightReflection = () => {
-    if (!isActive || !isHovering) return 'transparent';
+    if (isMobile || (!isActive && !isRightClickZoomed)) return 'transparent';
     // Light comes from opposite direction of tilt
     const lightX = 50 - (tilt.y * 2); // percentage position
     const lightY = 50 - (tilt.x * 2);
     return `radial-gradient(ellipse at ${lightX}% ${lightY}%, rgba(255, 255, 255, 0.15) 0%, transparent 60%)`;
+  };
+
+  // Floating title box effect - counter-rotates to stay level while card tilts
+  const getFloatingTitleEffect = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return {};
+    
+    const liftHeight = 22; // pixels the box is lifted above the card
+    const moveStrength = 0.08; // subtle counter-movement
+    
+    const offsetX = -tilt.y * moveStrength;
+    const offsetY = tilt.x * moveStrength;
+    
+    // Counter-rotate against the card's tilt so the title stays level
+    // This creates the effect of the title floating independently above the tilting card
+    return {
+      transform: `translateZ(${liftHeight}px) translateX(${offsetX}px) translateY(${offsetY}px) rotateX(${-tilt.x * 0.7}deg) rotateY(${-tilt.y * 0.7}deg)`,
+      boxShadow: `
+        0 ${liftHeight}px ${liftHeight + 6}px rgba(0, 0, 0, 0.7),
+        0 ${liftHeight + 4}px ${liftHeight + 12}px rgba(0, 0, 0, 0.4)
+      `,
+    };
+  };
+
+  // Floating description box effect - counter-rotates to stay level
+  const getFloatingDescriptionEffect = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return {};
+    
+    const liftHeight = 20;
+    const moveStrength = 0.08; // subtle counter-movement
+    
+    const offsetX = -tilt.y * moveStrength;
+    const offsetY = tilt.x * moveStrength;
+    
+    return {
+      transform: `translateZ(${liftHeight}px) translateX(${offsetX}px) translateY(${offsetY}px) rotateX(${-tilt.x * 0.7}deg) rotateY(${-tilt.y * 0.7}deg)`,
+      boxShadow: `
+        0 ${liftHeight}px ${liftHeight + 5}px rgba(0, 0, 0, 0.7),
+        0 ${liftHeight + 3}px ${liftHeight + 10}px rgba(0, 0, 0, 0.4)
+      `,
+    };
+  };
+
+  // Floating effect for language tags container
+  const getFloatingLanguagesEffect = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return {};
+    
+    const liftHeight = 8;
+    
+    return {
+      transform: `translateZ(${liftHeight}px) rotateX(${-tilt.x * 0.7}deg) rotateY(${-tilt.y * 0.7}deg)`,
+      filter: `drop-shadow(0 ${liftHeight}px ${liftHeight + 4}px rgba(0, 0, 0, 0.6))`,
+    };
+  };
+
+  // Floating effect for orbs container
+  const getFloatingOrbsEffect = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return {};
+    
+    const liftHeight = 10;
+    
+    return {
+      transform: `translateZ(${liftHeight}px) rotateX(${-tilt.x * 0.7}deg) rotateY(${-tilt.y * 0.7}deg)`,
+      filter: `drop-shadow(0 ${liftHeight}px ${liftHeight + 5}px rgba(0, 0, 0, 0.6))`,
+    };
+  };
+
+  // Floating effect for the character layer image - moves opposite to tilt for parallax
+  const getFloatingLayerEffect = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return {};
+    
+    const liftHeight = 15; // Higher lift for more dramatic effect
+    const parallaxStrength = 0.3; // pixels of movement for parallax effect
+    
+    // Move layer2 in opposite direction of tilt to create depth parallax
+    const offsetX = -tilt.y * parallaxStrength; // opposite horizontal movement
+    const offsetY = tilt.x * parallaxStrength; // opposite vertical movement
+    
+    return {
+      transform: `translateZ(${liftHeight}px) translateX(${offsetX}px) translateY(${offsetY}px) rotateX(${-tilt.x * 0.5}deg) rotateY(${-tilt.y * 0.5}deg)`,
+      filter: `drop-shadow(0 ${liftHeight}px ${liftHeight + 8}px rgba(0, 0, 0, 0.7))`,
+    };
+  };
+
+  // Floating effect for layer3 - even higher above layer2, moves same direction as layer2
+  const getFloatingLayer3Effect = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return {};
+    
+    const liftHeight = 25; // 10px higher than layer2
+    const parallaxStrength = 0.5; // reduced movement
+    
+    // Move same direction as layer2 (counter to tilt)
+    const offsetX = -tilt.y * parallaxStrength;
+    const offsetY = tilt.x * parallaxStrength;
+    
+    return {
+      transform: `translateZ(${liftHeight}px) translateX(${offsetX}px) translateY(${offsetY}px) rotateX(${-tilt.x * 0.4}deg) rotateY(${-tilt.y * 0.4}deg)`,
+      filter: `drop-shadow(0 ${liftHeight}px ${liftHeight + 10}px rgba(0, 0, 0, 0.7))`,
+    };
   };
 
   // Subtle reflection for the image area
@@ -256,8 +357,31 @@ export default function RaceCard({
     return `radial-gradient(ellipse at ${lightX}% ${lightY}%, rgba(255, 255, 255, 0.06) 0%, transparent 50%)`;
   };
 
-  // Reflection opacity for fade effect
-  const reflectionOpacity = isActive && isHovering ? 1 : 0;
+  // Holographic shimmer effect that follows tilt
+  const getHoloShimmer = () => {
+    if (isMobile || (!isActive && !isRightClickZoomed)) return 'transparent';
+    
+    // Calculate shimmer position based on tilt (moves opposite to tilt direction)
+    const shimmerX = 50 + (tilt.y * 5); // percentage position
+    const shimmerY = 50 + (tilt.x * 5);
+    
+    // Create a rainbow gradient that shifts with tilt
+    return `
+      linear-gradient(
+        ${135 + tilt.y * 3}deg,
+        transparent ${shimmerX - 30}%,
+        rgba(255, 100, 100, 0.08) ${shimmerX - 20}%,
+        rgba(255, 200, 100, 0.1) ${shimmerX - 10}%,
+        rgba(200, 255, 150, 0.1) ${shimmerX}%,
+        rgba(100, 200, 255, 0.1) ${shimmerX + 10}%,
+        rgba(150, 100, 255, 0.08) ${shimmerX + 20}%,
+        transparent ${shimmerX + 30}%
+      )
+    `;
+  };
+
+  // Reflection opacity for fade effect - always visible on active cards or when right-click zoomed
+  const reflectionOpacity = (isActive || isRightClickZoomed) && !isMobile ? 1 : 0;
 
   // Get tilt transform - combine with cardStyle transform and swap animation
   const getCombinedTransform = () => {
@@ -305,8 +429,8 @@ export default function RaceCard({
           title={`Switch to ${switchTargetRace.name}`}
           style={{
             position: 'absolute',
-            bottom: 'calc(min(27vw, 1040px) / -2 + 8px)',
-            right: 'calc(min(15.6vw, 600px) / -2 + 8px)',
+            bottom: isMobile ? 'calc(-561px / 2 + 8px)' : 'calc(min(27vw, 1040px) / -2 + 8px)',
+            right: isMobile ? 'calc(-323px / 2 + 8px)' : 'calc(min(15.6vw, 600px) / -2 + 8px)',
             zIndex: 9999,
             background: 'rgba(0, 0, 0, 0.7)',
             border: '2px solid #ffd700',
@@ -358,8 +482,8 @@ export default function RaceCard({
         onMouseUp={handleMouseUp}
         style={{
           position: 'absolute',
-          left: 'calc(min(15.6vw, 600px) / -2)',
-          top: 'calc(min(27vw, 1040px) / -2)',
+          left: isMobile ? '-161.5px' : 'calc(min(15.6vw, 600px) / -2)',
+          top: isMobile ? '-280.5px' : 'calc(min(27vw, 1040px) / -2)',
           width: cardWidth,
           height: cardHeight,
           backgroundColor: 'rgb(20, 20, 25)',
@@ -373,6 +497,8 @@ export default function RaceCard({
           display: 'flex',
           transformStyle: 'preserve-3d',
           flexDirection: 'column',
+          // Disable pointer events when race selection is animating (in bloodline/lineage view)
+          pointerEvents: selectionAnimating ? 'none' : 'auto',
           ...cardStyle,
           // Override opacity and filter when right-click zoomed for full visibility
           ...(isRightClickZoomed && {
@@ -435,7 +561,7 @@ export default function RaceCard({
         )}
         <img 
           key={displayedRace.name}
-          src={getRaceProfileImage(displayedRace.name)}
+          src={getRaceLayerImage(displayedRace.name, 0)}
           alt={displayedRace.name}
           draggable={false}
           style={{
@@ -450,12 +576,225 @@ export default function RaceCard({
             WebkitFontSmoothing: 'antialiased',
           }}
           onError={(e) => {
+            // Hide the layer if it doesn't exist
             e.currentTarget.style.display = 'none';
-            e.currentTarget.nextElementSibling?.setAttribute('style', 'font-size: 120px; opacity: 0.4; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;');
           }}
         />
         <span key={`${displayedRace.name}-fallback`} style={{ fontSize: '120px', opacity: 0.4, display: 'none' }}>👤</span>
       </div>
+
+      {/* Holographic shimmer effect - on layer0 only */}
+      {(isActive || isRightClickZoomed) && !isMobile && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: getHoloShimmer(),
+          pointerEvents: 'none',
+          zIndex: 1,
+          opacity: reflectionOpacity,
+          transition: 'background 0.1s ease-out',
+          mixBlendMode: 'screen',
+        }} />
+      )}
+
+      {/* Floating Character Layer 1 - above shimmer */}
+      {!isMobile && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: 'none',
+          zIndex: 2,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.1s ease-out, filter 0.1s ease-out',
+          ...((isActive || isRightClickZoomed) ? getFloatingLayerEffect() : {}),
+        }}>
+          <img 
+            src={getRaceLayerImage(displayedRace.name, 1)}
+            alt=""
+            draggable={false}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center 20%',
+              pointerEvents: 'none',
+              userSelect: 'none',
+              transition: 'filter 0.35s ease',
+            }}
+            onError={(e) => {
+              // Hide the layer if it doesn't exist
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+          {/* Plasma screen contrast effect */}
+          {(isActive || isRightClickZoomed) && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              pointerEvents: 'none',
+              zIndex: 1,
+              // Nonlinear plasma effect: quadratic dropoff, min 0.3
+              filter: `contrast(${Math.max(0.3, 1 - 0.0015 * (tilt.x * tilt.x + tilt.y * tilt.y))})`,
+              transition: 'filter 0.35s ease',
+              mixBlendMode: 'normal',
+            }} />
+          )}
+          {/* Subtle reflection overlay */}
+          {(isActive || isRightClickZoomed) && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: `radial-gradient(ellipse at ${50 - tilt.y * 2}% ${50 - tilt.x * 2}%, rgba(255,255,255,0.02) 0%, transparent 60%)`,
+              pointerEvents: 'none',
+              transition: 'background 0.1s ease-out',
+            }} />
+          )}
+        </div>
+      )}
+
+      {/* Floating Character Layer 2 - above layer 1 */}
+      {!isMobile && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: 'none',
+          zIndex: 3,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.1s ease-out, filter 0.1s ease-out',
+          ...((isActive || isRightClickZoomed) ? getFloatingLayerEffect() : {}),
+        }}>
+          <img 
+            src={getRaceLayerImage(displayedRace.name, 2)}
+            alt=""
+            draggable={false}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center 20%',
+              pointerEvents: 'none',
+              userSelect: 'none',
+              filter: (isActive || isRightClickZoomed)
+                ? `brightness(${Math.max(0.05, 1 - 0.003 * ((tilt.x < 0 ? tilt.x * tilt.x : 0) + (tilt.y < 0 ? tilt.y * tilt.y : 0)))})`
+                : undefined,
+              transition: 'filter 0.35s ease',
+            }}
+            onError={(e) => {
+              // Hide the layer if it doesn't exist
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+          {/* Plasma screen contrast effect */}
+          {(isActive || isRightClickZoomed) && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              pointerEvents: 'none',
+              zIndex: 1,
+              filter: `contrast(${Math.max(0.3, 1 - 0.0015 * (tilt.x * tilt.x + tilt.y * tilt.y))})`,
+              transition: 'filter 0.12s cubic-bezier(.4,1.6,.6,1)',
+              mixBlendMode: 'normal',
+            }} />
+          )}
+          {/* Subtle reflection overlay */}
+          {(isActive || isRightClickZoomed) && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: `radial-gradient(ellipse at ${50 - tilt.y * 2}% ${50 - tilt.x * 2}%, rgba(255,255,255,0.025) 0%, transparent 55%)`,
+              pointerEvents: 'none',
+              transition: 'background 0.1s ease-out',
+            }} />
+          )}
+        </div>
+      )}
+
+      {/* Floating Character Layer 3 - highest layer */}
+      {!isMobile && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: 'none',
+          zIndex: 4,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.1s ease-out, filter 0.1s ease-out',
+          ...((isActive || isRightClickZoomed) ? getFloatingLayer3Effect() : {}),
+        }}>
+          <img 
+            src={getRaceLayerImage(displayedRace.name, 3)}
+            alt=""
+            draggable={false}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center 20%',
+              pointerEvents: 'none',
+              userSelect: 'none',
+              filter: (isActive || isRightClickZoomed)
+                ? `brightness(${Math.max(0.05, 1 - 0.003 * ((tilt.x > 0 ? tilt.x * tilt.x : 0) + (tilt.y > 0 ? tilt.y * tilt.y : 0)))})`
+                : undefined,
+              transition: 'filter 0.35s ease',
+            }}
+            onError={(e) => {
+              // Hide the layer if it doesn't exist
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+          {/* Plasma screen contrast effect */}
+          {(isActive || isRightClickZoomed) && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              pointerEvents: 'none',
+              zIndex: 1,
+              filter: `contrast(${Math.max(0.3, 1 - 0.0015 * (tilt.x * tilt.x + tilt.y * tilt.y))})`,
+              transition: 'filter 0.12s cubic-bezier(.4,1.6,.6,1)',
+              mixBlendMode: 'normal',
+            }} />
+          )}
+          {/* Subtle reflection overlay */}
+          {(isActive || isRightClickZoomed) && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: `radial-gradient(ellipse at ${50 - tilt.y * 2}% ${50 - tilt.x * 2}%, rgba(255,255,255,0.03) 0%, transparent 50%)`,
+              pointerEvents: 'none',
+              transition: 'background 0.1s ease-out',
+            }} />
+          )}
+        </div>
+      )}
 
       {/* Top Title Box */}
       <div style={{
@@ -464,14 +803,17 @@ export default function RaceCard({
         left: '12px',
         right: '12px',
         padding: '10px 16px',
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        backgroundColor: 'rgba(0, 0, 0, 0.75)',
         borderRadius: '8px',
         border: '1px solid rgba(255, 255, 255, 0.15)',
-        zIndex: 3,
+        zIndex: 9999,
         textAlign: 'center',
-        overflow: 'hidden',
+        overflow: 'visible',
         WebkitFontSmoothing: 'antialiased',
         MozOsxFontSmoothing: 'grayscale' as const,
+        transition: 'transform 0.1s ease-out, box-shadow 0.1s ease-out',
+        transformStyle: 'preserve-3d',
+        ...getFloatingTitleEffect(),
       }}>
         {/* Light reflection overlay */}
         <div style={{
@@ -484,6 +826,7 @@ export default function RaceCard({
           opacity: reflectionOpacity,
           transition: 'opacity 0.4s ease-out',
           pointerEvents: 'none',
+          borderRadius: '8px',
         }} />
         <h3 style={{ 
           color: '#fff', 
@@ -500,12 +843,24 @@ export default function RaceCard({
           <span style={{
             fontSize: '14px',
             fontWeight: '600',
-            color: '#fbbf24',
-            textShadow: '0 0 8px rgba(251, 191, 36, 0.6), 0 2px 4px rgba(0,0,0,0.8)',
-            background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.15) 0%, rgba(245, 158, 11, 0.1) 100%)',
+            color: 'transparent',
+            background: `linear-gradient(135deg, 
+              #ffd700 0%, 
+              #fff 20%, 
+              #ffd700 40%, 
+              #f0a500 60%, 
+              #fff 80%, 
+              #ffd700 100%)`,
+            backgroundSize: '200% 200%',
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            textShadow: 'none',
+            filter: 'drop-shadow(0 0 4px rgba(255, 215, 0, 0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.8))',
             padding: '2px 8px',
             borderRadius: '4px',
-            border: '1px solid rgba(251, 191, 36, 0.3)',
+            border: '1px solid rgba(255, 215, 0, 0.4)',
+            boxShadow: '0 0 8px rgba(255, 215, 0, 0.3), inset 0 0 4px rgba(255, 255, 255, 0.1)',
           }}>
             LvL {level}
           </span>
@@ -518,10 +873,13 @@ export default function RaceCard({
           position: 'absolute',
           top: '58px',
           left: '12px',
-          zIndex: 3,
+          zIndex: 5,
           display: 'flex',
           gap: '4px',
           flexWrap: 'wrap',
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.1s ease-out, filter 0.1s ease-out',
+          ...getFloatingLanguagesEffect(),
         }}>
           {displayedRace.languages.map((lang, i) => {
             // Language color mapping
@@ -619,6 +977,9 @@ export default function RaceCard({
           justifyContent: 'flex-start',
           gap: '8px',
           zIndex: 4,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.1s ease-out, filter 0.1s ease-out',
+          ...getFloatingOrbsEffect(),
         }}>
           {displayedRace.traits
             .filter(trait => {
@@ -633,6 +994,8 @@ export default function RaceCard({
               const traitLower = traitName.toLowerCase();
               if (traitLower.includes('darkvision')) return { icon: '/images/passives/icons/darkvision.png', abbr: '👁', color: '#a855f7', bgColor: '#581c87' };
               if (traitLower.includes('hellish') || traitLower.includes('fire')) return { icon: '/images/passives/icons/hellish-resistance.png', abbr: '🔥', color: '#dc2626', bgColor: '#7f1d1d' };
+              if (traitLower.includes('dwarven resilience')) return { icon: '/images/passives/icons/dwarven-resilience.png', abbr: '🛡', color: '#d97706', bgColor: '#78350f' };
+              if (traitLower.includes('stonecunning')) return { icon: '/images/passives/icons/stonecunning.png', abbr: '🪨', color: '#b8b8b8', bgColor: '#3b3b3b' };
               if (traitLower.includes('infernal') || traitLower.includes('legacy')) return { icon: null, abbr: '😈', color: '#f97316', bgColor: '#7c2d12' };
               if (traitLower.includes('resistance')) return { icon: null, abbr: '🛡', color: '#22c55e', bgColor: '#14532d' };
               if (traitLower.includes('magic') || traitLower.includes('cantrip')) return { icon: null, abbr: '✨', color: '#3b82f6', bgColor: '#1e3a8a' };
@@ -709,16 +1072,19 @@ export default function RaceCard({
         right: '12px',
         height: '30%',
         padding: '10px',
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        backgroundColor: 'rgba(0, 0, 0, 0.75)',
         borderRadius: '8px',
         border: '1px solid rgba(255, 255, 255, 0.15)',
-        zIndex: 3,
+        zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        overflow: 'hidden',
+        overflow: 'visible',
         WebkitFontSmoothing: 'antialiased',
         MozOsxFontSmoothing: 'grayscale' as const,
+        transition: 'transform 0.1s ease-out, box-shadow 0.1s ease-out',
+        transformStyle: 'preserve-3d',
+        ...getFloatingDescriptionEffect(),
       }}>
         {/* Light reflection overlay */}
         <div style={{
@@ -731,6 +1097,7 @@ export default function RaceCard({
           opacity: reflectionOpacity,
           transition: 'opacity 0.4s ease-out',
           pointerEvents: 'none',
+          borderRadius: '8px',
         }} />
         
         {/* Traits row - Infernal Legacy, Humanoid, etc. */}

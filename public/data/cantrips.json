@@ -1,0 +1,34 @@
+{
+  "thaumaturgy": {
+    "name": "Thaumaturgy",
+    "school": "Transmutation",
+    "castingTime": "1 action",
+    "range": "30 feet",
+    "duration": "Up to 1 min",
+    "description": "You manifest a minor wonder within range. Create harmless sensory effects, alter flames, cause tremors, or boom your voice up to three times as loud."
+  },
+  "fire-bolt": {
+    "name": "Fire Bolt",
+    "school": "Evocation",
+    "castingTime": "1 action",
+    "range": "120 feet",
+    "duration": "Instantaneous",
+    "description": "You hurl a mote of fire at a creature or object. On a hit, the target takes 1d10 fire damage. A flammable object hit ignites."
+  },
+  "poison-spray": {
+    "name": "Poison Spray",
+    "school": "Conjuration",
+    "castingTime": "1 action",
+    "range": "30 feet",
+    "duration": "Instantaneous",
+    "description": "You extend your hand toward a creature and project a puff of noxious gas. The creature must succeed on a CON save or take 1d12 poison damage."
+  },
+  "chill-touch": {
+    "name": "Chill Touch",
+    "school": "Necromancy",
+    "castingTime": "1 action",
+    "range": "120 feet",
+    "duration": "1 round",
+    "description": "You create a ghostly skeletal hand. On a hit, the target takes 1d8 necrotic damage and can't regain HP until your next turn."
+  }
+}

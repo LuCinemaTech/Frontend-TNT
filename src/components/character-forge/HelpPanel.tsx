@@ -3,11 +3,27 @@
 import React from 'react';
 import { Race } from '@/types/characterForge';
 
+type SelectionMode = 'race' | 'bloodline' | 'gender' | 'class';
+
 interface HelpPanelProps {
-  race: Race;
+  race?: Race;
+  mode?: SelectionMode;
+  viewMode?: 'bloodline' | 'lineage';
+  onBack?: () => void;
+  backLabel?: string;
+  showBackButton?: boolean;
+  isTransitioning?: boolean;
 }
 
-export default function HelpPanel({ race }: HelpPanelProps) {
+export default function HelpPanel({ 
+  race, 
+  mode = 'race',
+  viewMode = 'bloodline',
+  onBack,
+  backLabel,
+  showBackButton = true,
+  isTransitioning = false
+}: HelpPanelProps) {
   // Language color styling function (same as cards)
   const getLanguageStyle = (language: string): { color: string; textShadow?: string; border?: string; boxShadow?: string } => {
     const langLower = language.toLowerCase();
@@ -49,6 +65,90 @@ export default function HelpPanel({ race }: HelpPanelProps) {
     if (langLower === 'orc' || langLower === 'orcish') return { color: '#22c55e' };
     return { color: 'rgba(255, 255, 255, 0.9)' };
   };
+
+  // Get info text based on mode
+  const getInfoText = () => {
+    switch (mode) {
+      case 'class':
+        return 'Select a class that defines your combat style, abilities, and role in the party.';
+      case 'gender':
+        return 'Choose your character\'s gender to customize their appearance.';
+      case 'bloodline':
+        return `Explore ${viewMode === 'lineage' ? 'lineages' : 'bloodlines'} to discover unique abilities and traits for your character.`;
+      default:
+        return '';
+    }
+  };
+
+  // Selection mode layout (bloodline/gender/class)
+  if (mode !== 'race') {
+    return (
+      <div style={{
+        backgroundColor: 'rgba(0,0,0,0.8)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        padding: '16px 24px',
+        border: '1px solid rgba(255,255,255,0.1)',
+        borderLeft: 'none',
+        borderRight: 'none',
+        borderBottom: 'none',
+        flexShrink: 0,
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        minHeight: '60px'
+      }}>
+        {/* Back Button */}
+        <div>
+          {showBackButton && !isTransitioning && onBack && (
+            <button
+              onClick={onBack}
+              style={{
+                background: 'transparent',
+                border: '2px solid rgba(255, 107, 53, 0.5)',
+                borderRadius: '8px',
+                padding: '10px 20px',
+                color: '#ff6b35',
+                fontSize: '14px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 107, 53, 0.2)';
+                e.currentTarget.style.borderColor = '#ff6b35';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.borderColor = 'rgba(255, 107, 53, 0.5)';
+              }}
+            >
+              ← {backLabel || 'Back'}
+            </button>
+          )}
+        </div>
+
+        {/* Info Text */}
+        <p style={{ 
+          color: 'rgba(255, 255, 255, 0.6)', 
+          fontSize: '14px',
+          margin: 0,
+          textAlign: 'right',
+          flex: 1,
+          paddingLeft: '24px'
+        }}>
+          {getInfoText()}
+        </p>
+      </div>
+    );
+  }
+
+  // Race selection mode layout (original)
+  if (!race) return null;
 
   return (
     <div style={{

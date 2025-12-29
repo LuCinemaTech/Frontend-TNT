@@ -15,6 +15,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <div 
       className="flex flex-col min-h-screen text-white"
+      onContextMenu={(e) => e.preventDefault()}
       style={{
         backgroundImage: 'url(/images/backgrounds/home-bg.png)',
         backgroundSize: 'cover',
