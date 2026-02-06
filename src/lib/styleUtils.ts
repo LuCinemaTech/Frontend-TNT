@@ -81,13 +81,13 @@ export function getTraitStyle(traitName: string): TraitStyle {
   const traitLower = traitName.toLowerCase();
   
   if (traitLower.includes('darkvision')) {
-    return { icon: '/images/passives/icons/darkvision.png', abbr: '👁', color: '#a855f7', bgColor: '#581c87' };
+    return { icon: '/images/icons/passives/darkvision.png', abbr: '👁', color: '#a855f7', bgColor: '#581c87' };
   }
   if (traitLower.includes('hellish') || traitLower.includes('fire')) {
-    return { icon: '/images/passives/icons/hellish-resistance.png', abbr: '🔥', color: '#dc2626', bgColor: '#7f1d1d' };
+    return { icon: '/images/icons/passives/hellish-resistance.png', abbr: '🔥', color: '#dc2626', bgColor: '#7f1d1d' };
   }
   if (traitLower.includes('dwarven resilience')) {
-    return { icon: '/images/passives/icons/dwarven-resilience.png', abbr: '🛡', color: '#d97706', bgColor: '#78350f' };
+    return { icon: '/images/icons/passives/dwarven-resilience.png', abbr: '🛡', color: '#d97706', bgColor: '#78350f' };
   }
   if (traitLower.includes('infernal') || traitLower.includes('legacy')) {
     return { icon: null, abbr: '😈', color: '#f97316', bgColor: '#7c2d12' };
@@ -115,7 +115,7 @@ export function getTraitStyle(traitName: string): TraitStyle {
   }
   // Stonecunning: use the provided icon
   if (traitLower.includes('stonecunning')) {
-    return { icon: '/images/passives/icons/stonecunning.png', abbr: '🪨', color: '#b8b8b8', bgColor: '#3b3b3b' };
+    return { icon: '/images/icons/passives/stonecunning.png', abbr: '🪨', color: '#b8b8b8', bgColor: '#3b3b3b' };
   }
   if (traitLower.includes('stone') || traitLower.includes('cunning')) {
     return { icon: null, abbr: '🪨', color: '#78716c', bgColor: '#292524' };

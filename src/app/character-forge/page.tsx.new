@@ -1,0 +1,699 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { useGame } from '@/context/GameContext';
+import Sidebar from '@/components/layout/Sidebar';
+import {
+  RaceCard,
+  SubraceCard,
+  SelectedSubraceCard,
+  SubraceInfoPanel,
+  RaceDetailsPanel,
+  Race,
+  RacesByGame
+} from '@/components/character-forge';
+
+export default function CharacterForgePage() {
+  const { selectedGame } = useGame();
+  const [races, setRaces] = useState<Race[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // Use a continuous position for smooth scrolling (can be fractional)
+  const [position, setPosition] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isSpinning, setIsSpinning] = useState(false);
+  
+  // Selection animation state
+  const [selectedRace, setSelectedRace] = useState<string | null>(null);
+  const [selectionAnimating, setSelectionAnimating] = useState(false);
+  
+  // Sub-race selection state
+  const [hoveredSubrace, setHoveredSubrace] = useState<number | null>(null);
+  const [selectedSubraceIndex, setSelectedSubraceIndex] = useState(0);
+  
+  // Bloodline vs Lineage view toggle
+  const [viewMode, setViewMode] = useState<'bloodline' | 'lineage'>('bloodline');
+  
+  // Info panel visibility (delayed after cards slide off)
+  const [showInfoPanel, setShowInfoPanel] = useState(false);
+  
+  // Subrace cards fade-in state
+  const [subraceCardsVisible, setSubraceCardsVisible] = useState(false);
+  
+  const lastX = useRef(0);
+  const lastTime = useRef(0);
+  const velocityRef = useRef(0);
+  const animationRef = useRef<number | null>(null);
+  const hasDragged = useRef(false);
+  const startX = useRef(0);
+  
+  const cardSpacing = 160;
+  
+  // Active index is just the rounded position
+  const activeIndex = races.length > 0 
+    ? ((Math.round(position) % races.length) + races.length) % races.length 
+    : 0;
+
+  useEffect(() => {
+    fetch('/data/races.json')
+      .then(response => response.json())
+      .then((data: RacesByGame) => {
+        const gameKey = selectedGame === 'Tables & Tops' ? 'Dungeons & Dragons 5e' : selectedGame;
+        setRaces(data[gameKey] || []);
+        setLoading(false);
+        
+        // Load saved position from localStorage
+        const savedPosition = localStorage.getItem('characterForgePosition');
+        if (savedPosition !== null) {
+          setPosition(parseInt(savedPosition, 10));
+        }
+      })
+      .catch(error => {
+        console.error('Error loading races:', error);
+        setLoading(false);
+      });
+  }, [selectedGame]);
+
+  // Save position to localStorage when it changes
+  useEffect(() => {
+    if (!loading && races.length > 0) {
+      localStorage.setItem('characterForgePosition', Math.round(position).toString());
+    }
+  }, [position, loading, races.length]);
+
+  // Cleanup animation on unmount
+  useEffect(() => {
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, []);
+
+  const handlePrev = () => {
+    if (isSpinning) return;
+    setPosition(prev => prev - 1);
+  };
+
+  const handleNext = () => {
+    if (isSpinning) return;
+    setPosition(prev => prev + 1);
+  };
+
+  // Animate to target position smoothly
+  const animateToPosition = (targetPos: number) => {
+    const animate = () => {
+      setPosition(prev => {
+        const diff = targetPos - prev;
+        if (Math.abs(diff) < 0.01) {
+          setIsSpinning(false);
+          return targetPos;
+        }
+        animationRef.current = requestAnimationFrame(animate);
+        return prev + diff * 0.12; // Smooth easing
+      });
+    };
+    animationRef.current = requestAnimationFrame(animate);
+  };
+
+  // Spin with momentum
+  const startSpin = (initialVelocity: number) => {
+    if (races.length === 0) return;
+    
+    setIsSpinning(true);
+    let vel = initialVelocity;
+    
+    const spin = () => {
+      // Apply friction
+      vel *= 0.97;
+      
+      // Update position
+      setPosition(prev => prev + vel * 0.008);
+      
+      // When slow enough, snap to nearest card
+      if (Math.abs(vel) < 0.8) {
+        setPosition(prev => {
+          const target = Math.round(prev);
+          animateToPosition(target);
+          return prev;
+        });
+        return;
+      }
+      
+      animationRef.current = requestAnimationFrame(spin);
+    };
+    
+    animationRef.current = requestAnimationFrame(spin);
+  };
+
+  // Drag handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (selectionAnimating) return;
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+    }
+    setIsDragging(true);
+    setIsSpinning(false);
+    lastX.current = e.clientX;
+    startX.current = e.clientX;
+    lastTime.current = Date.now();
+    velocityRef.current = 0;
+    hasDragged.current = false;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    
+    const currentTime = Date.now();
+    const deltaTime = Math.max(currentTime - lastTime.current, 1);
+    const deltaX = e.clientX - lastX.current;
+    const totalDelta = Math.abs(e.clientX - startX.current);
+    
+    if (totalDelta > 5) {
+      hasDragged.current = true;
+    }
+    
+    velocityRef.current = velocityRef.current * 0.5 + (deltaX / deltaTime) * 30 * 0.5;
+    setPosition(prev => prev - deltaX / cardSpacing);
+    
+    lastX.current = e.clientX;
+    lastTime.current = currentTime;
+  };
+
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    
+    if (Math.abs(velocityRef.current) > 3) {
+      startSpin(-velocityRef.current);
+    } else if (hasDragged.current) {
+      setIsSpinning(true);
+      setPosition(prev => {
+        const target = Math.round(prev);
+        animateToPosition(target);
+        return prev;
+      });
+    }
+    
+    setTimeout(() => {
+      hasDragged.current = false;
+    }, 50);
+  };
+
+  const handleMouseLeave = () => {
+    if (isDragging) {
+      handleMouseUp();
+    }
+  };
+
+  // Touch handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (selectionAnimating) return;
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+    }
+    const touch = e.touches[0];
+    setIsDragging(true);
+    setIsSpinning(false);
+    lastX.current = touch.clientX;
+    startX.current = touch.clientX;
+    lastTime.current = Date.now();
+    velocityRef.current = 0;
+    hasDragged.current = false;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    
+    const touch = e.touches[0];
+    const currentTime = Date.now();
+    const deltaTime = Math.max(currentTime - lastTime.current, 1);
+    const deltaX = touch.clientX - lastX.current;
+    const totalDelta = Math.abs(touch.clientX - startX.current);
+    
+    if (totalDelta > 5) {
+      hasDragged.current = true;
+    }
+    
+    velocityRef.current = velocityRef.current * 0.5 + (deltaX / deltaTime) * 30 * 0.5;
+    setPosition(prev => prev - deltaX / cardSpacing);
+    
+    lastX.current = touch.clientX;
+    lastTime.current = currentTime;
+  };
+
+  const handleTouchEnd = () => {
+    handleMouseUp();
+  };
+
+  const handleCardClick = (index: number) => {
+    if (index !== activeIndex) {
+      const currentRounded = Math.round(position);
+      const currentMod = ((currentRounded % races.length) + races.length) % races.length;
+      let diff = index - currentMod;
+      
+      if (diff > races.length / 2) diff -= races.length;
+      if (diff < -races.length / 2) diff += races.length;
+      
+      setIsSpinning(true);
+      animateToPosition(currentRounded + diff);
+    }
+  };
+
+  // Handle race selection with animation
+  const handleSelectRace = (race: Race) => {
+    if (selectionAnimating) return;
+    setSelectionAnimating(true);
+    setSelectedRace(race.name);
+    setSelectedSubraceIndex(0);
+    setShowInfoPanel(false);
+    setSubraceCardsVisible(false);
+    
+    requestAnimationFrame(() => {
+      setSubraceCardsVisible(true);
+    });
+    
+    setTimeout(() => {
+      setShowInfoPanel(true);
+    }, 600);
+    
+    setTimeout(() => {
+      console.log('Race selected:', race.name);
+    }, 800);
+  };
+
+  // Handle back button
+  const handleBack = () => {
+    setShowInfoPanel(false);
+    setSubraceCardsVisible(false);
+    setSelectionAnimating(false);
+    setSelectedRace(null);
+    setHoveredSubrace(null);
+    setSelectedSubraceIndex(0);
+  };
+
+  // Cycling animation state
+  const [isCardCycling, setIsCardCycling] = useState(false);
+  const [cyclingOutCard, setCyclingOutCard] = useState<number | null>(null);
+
+  // Handle sub-race card click
+  const handleSubraceClick = (targetIndex: number) => {
+    if (isCardCycling) return;
+    
+    const subraces = getSelectedRaceObject()?.subraces;
+    if (!subraces) return;
+    
+    const totalCards = subraces.length;
+    
+    let stepsToTarget = targetIndex > selectedSubraceIndex 
+      ? targetIndex - selectedSubraceIndex 
+      : totalCards - selectedSubraceIndex + targetIndex;
+    
+    if (stepsToTarget === 0) return;
+    
+    setIsCardCycling(true);
+    setHoveredSubrace(null);
+    
+    let currentStep = 0;
+    
+    const cycleOneCard = () => {
+      setCyclingOutCard(selectedSubraceIndex);
+      
+      setTimeout(() => {
+        setSelectedSubraceIndex(prev => (prev + 1) % totalCards);
+        setCyclingOutCard(null);
+        
+        currentStep++;
+        
+        if (currentStep < stepsToTarget) {
+          setTimeout(cycleOneCard, 100);
+        } else {
+          setIsCardCycling(false);
+        }
+      }, 300);
+    };
+    
+    cycleOneCard();
+  };
+
+  // Get the currently selected race object
+  const getSelectedRaceObject = () => {
+    return races.find(r => r.name === selectedRace);
+  };
+
+  // Calculate card style based on continuous position
+  const getCardStyle = (index: number) => {
+    const total = races.length;
+    if (total === 0) return {};
+    
+    const race = races[index];
+    const isSelected = selectedRace === race.name;
+    
+    if (selectionAnimating) {
+      if (isSelected) {
+        return {
+          transform: 'translateX(-500px) translateY(0px) scale(1.35)',
+          zIndex: 0,
+          opacity: 0,
+          filter: 'blur(0px)',
+          transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+        };
+      } else {
+        const positionMod = ((position % total) + total) % total;
+        let diff = index - positionMod;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        
+        return {
+          transform: `translateX(${1500 + diff * 50}px) scale(0.7)`,
+          zIndex: 1,
+          opacity: 0,
+          filter: 'blur(10px)',
+          transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+        };
+      }
+    }
+    
+    const positionMod = ((position % total) + total) % total;
+    let diff = index - positionMod;
+    
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    
+    const absPos = Math.abs(diff);
+    
+    const xOffset = diff * cardSpacing;
+    const zIndex = Math.round(100 - absPos * 10);
+    const scale = Math.max(0.8, 1 - absPos * 0.06);
+    const opacity = Math.max(0.4, 1 - absPos * 0.18);
+    const blur = Math.min(absPos * 2, 5);
+    
+    return {
+      transform: `translateX(${xOffset}px) scale(${scale})`,
+      zIndex,
+      opacity,
+      filter: `blur(${blur}px)`,
+      transition: (!isDragging && !isSpinning) ? 'all 0.3s ease-out' : 'none',
+    };
+  };
+
+  const activeRace = races[activeIndex];
+  const selectedRaceObject = getSelectedRaceObject();
+
+  // Generate background image path based on selected race
+  const getBackgroundImage = () => {
+    if (!activeRace) return '/images/backgrounds/character-forge-bg.png';
+    const raceName = activeRace.name.toLowerCase().replace(/\s+/g, '-');
+    return `/images/backgrounds/${raceName}-race-bg.png`;
+  };
+
+  return (
+    <div 
+      style={{ 
+        display: 'flex', 
+        minHeight: '100vh',
+        backgroundImage: `url(${getBackgroundImage()})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
+        transition: 'background-image 0.5s ease-in-out'
+      }}
+    >
+      <Sidebar />
+      <main style={{ flex: 1, overflow: 'hidden' }}>
+        <div className="py-8 px-4">
+          {loading ? (
+            <div className="text-center">
+              <p className="text-gray-300">Loading races...</p>
+            </div>
+          ) : (
+            <>
+            {/* Page Title */}
+            <div 
+              className="text-center mb-6"
+              style={{
+                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                padding: '20px 40px',
+                marginTop: '20px',
+                display: 'inline-block',
+                width: '100%'
+              }}
+            >
+              <h1 style={{ 
+                fontSize: '42px', 
+                fontWeight: 'bold', 
+                color: '#fff',
+                marginBottom: '8px'
+              }}>
+                Character Forge
+              </h1>
+              <p style={{ 
+                fontSize: '18px', 
+                color: 'rgba(255, 255, 255, 0.6)'
+              }}>
+                {selectionAnimating ? (
+                  <>
+                    Choose your{' '}
+                    <span
+                      onClick={() => setViewMode('bloodline')}
+                      style={{
+                        color: viewMode === 'bloodline' ? '#ff6b35' : 'rgba(255, 255, 255, 0.6)',
+                        cursor: 'pointer',
+                        textDecoration: viewMode === 'bloodline' ? 'none' : 'underline',
+                        fontWeight: viewMode === 'bloodline' ? '600' : '400',
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      Bloodline
+                    </span>
+                    {' '}or{' '}
+                    <span
+                      onClick={() => setViewMode('lineage')}
+                      style={{
+                        color: viewMode === 'lineage' ? '#ff6b35' : 'rgba(255, 255, 255, 0.6)',
+                        cursor: 'pointer',
+                        textDecoration: viewMode === 'lineage' ? 'none' : 'underline',
+                        fontWeight: viewMode === 'lineage' ? '600' : '400',
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      Lineage
+                    </span>
+                  </>
+                ) : 'Choose your Race'}
+              </p>
+            </div>
+
+            {/* Card Carousel */}
+            <div 
+              className="relative flex items-center justify-center" 
+              style={{ 
+                height: '600px',
+                cursor: isDragging ? 'grabbing' : 'grab',
+                userSelect: 'none',
+                touchAction: 'pan-y'
+              }}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={handleMouseUp}
+              onMouseLeave={handleMouseLeave}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+            >
+              {/* Previous Arrow */}
+              <button
+                onClick={handlePrev}
+                onMouseDown={(e) => e.stopPropagation()}
+                style={{
+                  position: 'absolute',
+                  left: '10%',
+                  zIndex: 200,
+                  background: 'rgba(0,0,0,0.6)',
+                  border: '2px solid rgba(255,255,255,0.3)',
+                  borderRadius: '50%',
+                  width: '50px',
+                  height: '50px',
+                  color: '#fff',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  display: selectionAnimating ? 'none' : 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                ‹
+              </button>
+
+              {/* Back Button */}
+              {selectionAnimating && (
+                <button
+                  onClick={handleBack}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  style={{
+                    position: 'absolute',
+                    left: '5%',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 300,
+                    background: 'rgba(0,0,0,0.7)',
+                    border: '2px solid rgba(255, 107, 53, 0.5)',
+                    borderRadius: '8px',
+                    padding: '12px 24px',
+                    color: '#ff6b35',
+                    fontSize: '16px',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 107, 53, 0.2)';
+                    e.currentTarget.style.borderColor = '#ff6b35';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(0,0,0,0.7)';
+                    e.currentTarget.style.borderColor = 'rgba(255, 107, 53, 0.5)';
+                  }}
+                >
+                  ← Back
+                </button>
+              )}
+
+              {/* Cards Container */}
+              <div 
+                className="relative"
+                style={{ 
+                  width: '100%',
+                  maxWidth: '1200px', 
+                  height: '520px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'visible'
+                }}
+              >
+                {/* Center point for cards */}
+                <div style={{ position: 'relative', width: 0, height: '420px' }}>
+                  {/* Race Cards */}
+                  {races.map((race, index) => (
+                    <RaceCard
+                      key={race.name}
+                      race={race}
+                      index={index}
+                      isActive={index === activeIndex}
+                      isSelected={selectedRace === race.name}
+                      cardStyle={getCardStyle(index)}
+                      onCardClick={(idx) => {
+                        if (!hasDragged.current && !isSpinning) {
+                          handleCardClick(idx);
+                        }
+                      }}
+                      onSelectRace={handleSelectRace}
+                      isSpinning={isSpinning}
+                      isDragging={isDragging}
+                      selectionAnimating={selectionAnimating}
+                    />
+                  ))}
+                  
+                  {/* Sub-race fanned cards */}
+                  {selectionAnimating && selectedRaceObject?.subraces && (
+                    <>
+                      {selectedRaceObject.subraces.map((subrace, index) => {
+                        if (index === selectedSubraceIndex) return null;
+                        
+                        return (
+                          <SubraceCard
+                            key={subrace.name}
+                            subrace={subrace}
+                            index={index}
+                            selectedSubraceIndex={selectedSubraceIndex}
+                            totalSubraces={selectedRaceObject.subraces!.length}
+                            isHovered={hoveredSubrace === index}
+                            isCardCycling={isCardCycling}
+                            cyclingOutCard={cyclingOutCard}
+                            subraceCardsVisible={subraceCardsVisible}
+                            viewMode={viewMode}
+                            parentRace={selectedRaceObject}
+                            onSubraceClick={handleSubraceClick}
+                            onMouseEnter={setHoveredSubrace}
+                            onMouseLeave={() => setHoveredSubrace(null)}
+                          />
+                        );
+                      })}
+                      
+                      {/* Main selected subrace card */}
+                      {selectedRaceObject.subraces[selectedSubraceIndex] && (
+                        <SelectedSubraceCard
+                          subrace={selectedRaceObject.subraces[selectedSubraceIndex]}
+                          parentRace={selectedRaceObject}
+                          viewMode={viewMode}
+                          cyclingOutCard={cyclingOutCard}
+                          selectedSubraceIndex={selectedSubraceIndex}
+                          subraceCardsVisible={subraceCardsVisible}
+                          onConfirm={() => {
+                            console.log('Sub-race confirmed:', selectedRaceObject.subraces![selectedSubraceIndex].name);
+                          }}
+                        />
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Next Arrow */}
+              <button
+                onClick={handleNext}
+                onMouseDown={(e) => e.stopPropagation()}
+                style={{
+                  position: 'absolute',
+                  right: '10%',
+                  zIndex: 200,
+                  background: 'rgba(0,0,0,0.6)',
+                  border: '2px solid rgba(255,255,255,0.3)',
+                  borderRadius: '50%',
+                  width: '50px',
+                  height: '50px',
+                  color: '#fff',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  display: selectionAnimating ? 'none' : 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                ›
+              </button>
+
+              {/* Bloodline/Lineage Info Panel */}
+              {selectionAnimating && selectedRaceObject?.subraces?.[selectedSubraceIndex] && (
+                <SubraceInfoPanel
+                  subrace={selectedRaceObject.subraces[selectedSubraceIndex]}
+                  parentRace={selectedRaceObject}
+                  viewMode={viewMode}
+                  showInfoPanel={showInfoPanel}
+                />
+              )}
+            </div>
+
+            {/* Race counter */}
+            <div className="text-center mt-4" style={{ display: selectionAnimating ? 'none' : 'block' }}>
+              <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
+                {activeIndex + 1} of {races.length}
+              </span>
+            </div>
+
+            {/* Selected Race Details */}
+            {activeRace && !selectionAnimating && (
+              <RaceDetailsPanel race={activeRace} />
+            )}
+          </>
+        )}
+        </div>
+      </main>
+    </div>
+  );
+}

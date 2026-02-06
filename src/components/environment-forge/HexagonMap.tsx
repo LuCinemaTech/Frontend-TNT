@@ -1,554 +1,1072 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useImperativeHandle, forwardRef } from "react";
+import {
+  GridType,
+  BattleMapHandle,
+  BattleMapProps,
+  MapData,
+  PaintedCell,
+  WallEdge,
+  DoorEdge,
+  Light,
+  MapObject,
+  SpawnPoint,
+  CellCoordinates,
+  LightPlacementMode,
+  EdgeDirection,
+  MAP_SIZE,
+} from "@/types/battleMap";
+// Re-export types for consumers of this module
+export type { BattleMapHandle, MapData } from "@/types/battleMap";
+import {
+  getCellDimensions,
+  getCellCenter,
+  cellToNormalized,
+  findPaintedCellAt,
+  rescaleCoordinateItems,
+  rescaleNormalizedItems,
+  rescaleSpawnPoint,
+} from "@/utils/battleMapUtils";
+import {
+  useMapDataInitialization,
+  useRotationControls,
+  useSaveShortcut,
+  useTestModeNotification,
+  useRunningStateNotification,
+  useEditModePanning,
+  useTestModeMovement,
+  useKeyboardInput,
+  useMouseUpHandler,
+  useWallClickHandler,
+  useDoorClickHandler,
+  useLightClickHandler,
+  useLightPlaceHandler,
+  useObjectPlaceHandler,
+  PlayerDirection,
+} from "@/hooks/useBattleMap";
+import { BATTLE_MAP_COLOR_PALETTE, BATTLE_MAP_DEFAULTS } from "@/lib/battleMapConstants";
+import { HeaderToolbar } from "./header";
+import TileGrid from "./TileGrid";
+import BattleMap3D from "./BattleMap3D";
 
-type GridType = "none" | "squares" | "hexagons" | "octagons";
-
-interface Light {
-  column: number;
-  row: number;
-  radius: number;
-  color: string;
-}
-
-interface BattleMapProps {
-  gridWidth: number;
-  gridHeight: number;
-  feetPerCell?: number;
-  zoom?: number;
-  onZoomChange?: (zoom: number) => void;
-  gridType?: GridType;
-  onGridTypeChange?: (type: GridType) => void;
-  paintColor?: string;
-  lightsEnabled?: boolean;
-  onLightsEnabledChange?: (enabled: boolean) => void;
-  toolMode?: "paint" | "light";
-  lightRadius?: number;
-  lightColor?: string;
-  backgroundMap?: string | null;
-}
-
-interface CellCoordinates {
-  column: number;
-  row: number;
-}
-
-interface SelectedCell extends CellCoordinates {
-  color: string;
-}
-
-const BattleMap: React.FC<BattleMapProps> = ({
-  gridWidth,
-  gridHeight,
-  feetPerCell = 5,
-  zoom = 1,
-  onZoomChange,
-  gridType = "hexagons",
-  onGridTypeChange,
-  paintColor,
-  lightsEnabled = true,
-  onLightsEnabledChange,
-  toolMode = "paint",
-  lightRadius = 3,
-  lightColor = "#FFAA00",
-  backgroundMap = null,
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [selectedCells, setSelectedCells] = useState<SelectedCell[]>([]);
-  const [lights, setLights] = useState<Light[]>([]);
-  const [currentColor, setCurrentColor] = useState(paintColor || "#4a90d9");
-
-  // Fixed map size in pixels - cells scale to fit
-  const MAP_SIZE = 2000;
-  // Calculate cell size based on number of cells to fit in fixed map
-  const cellSize = MAP_SIZE / Math.max(gridWidth, gridHeight);
-
-  // Update current color when paintColor prop changes
-  useEffect(() => {
-    if (paintColor) {
-      setCurrentColor(paintColor);
-    }
-  }, [paintColor]);
-  const [showCoordinates, setShowCoordinates] = useState(false);
-  const [hoveredCell, setHoveredCell] = useState<CellCoordinates | null>(null);
-
-  // Calculate dimensions based on grid type
-  const getCellDimensions = () => {
-    switch (gridType) {
-      case "squares":
-        return {
-          width: cellSize,
-          height: cellSize,
-          horizontalSpacing: cellSize,
-          verticalSpacing: cellSize,
-        };
-      case "hexagons":
-        const hexWidth = cellSize * Math.sqrt(3);
-        const hexHeight = cellSize * 2;
-        return {
-          width: hexWidth,
-          height: hexHeight,
-          horizontalSpacing: hexWidth,
-          verticalSpacing: hexHeight * 0.75,
-        };
-      case "octagons":
-        const octSize = cellSize * 1.2;
-        const smallSquare = octSize * 0.414;
-        return {
-          width: octSize,
-          height: octSize,
-          horizontalSpacing: octSize + smallSquare,
-          verticalSpacing: octSize + smallSquare,
-        };
-      default:
-        return {
-          width: cellSize,
-          height: cellSize,
-          horizontalSpacing: cellSize,
-          verticalSpacing: cellSize,
-        };
-    }
-  };
-
-  const dims = getCellDimensions();
-  const mapWidth = gridWidth * dims.horizontalSpacing + dims.width / 2;
-  const mapHeight = gridHeight * dims.verticalSpacing + dims.height / 2;
-
-  // Generate cell path based on grid type
-  const getCellPath = (centerX: number, centerY: number): string => {
-    switch (gridType) {
-      case "squares": {
-        const half = cellSize / 2;
-        return `${centerX - half},${centerY - half} ${centerX + half},${centerY - half} ${centerX + half},${centerY + half} ${centerX - half},${centerY + half}`;
-      }
-      case "hexagons": {
-        const points: string[] = [];
-        for (let i = 0; i < 6; i++) {
-          const angle = (Math.PI / 3) * i - Math.PI / 6;
-          const x = centerX + cellSize * Math.cos(angle);
-          const y = centerY + cellSize * Math.sin(angle);
-          points.push(`${x},${y}`);
-        }
-        return points.join(" ");
-      }
-      case "octagons": {
-        const size = cellSize * 0.6;
-        const small = size * 0.414;
-        const points = [
-          `${centerX - small},${centerY - size}`,
-          `${centerX + small},${centerY - size}`,
-          `${centerX + size},${centerY - small}`,
-          `${centerX + size},${centerY + small}`,
-          `${centerX + small},${centerY + size}`,
-          `${centerX - small},${centerY + size}`,
-          `${centerX - size},${centerY + small}`,
-          `${centerX - size},${centerY - small}`,
-        ];
-        return points.join(" ");
-      }
-      default:
-        return "";
-    }
-  };
-
-  // Get cell center position
-  const getCellCenter = (col: number, row: number) => {
-    switch (gridType) {
-      case "squares":
-        return {
-          x: col * dims.horizontalSpacing + dims.width / 2,
-          y: row * dims.verticalSpacing + dims.height / 2,
-        };
-      case "hexagons":
-        return {
-          x: col * dims.horizontalSpacing + (row % 2 === 1 ? dims.horizontalSpacing / 2 : 0) + dims.width / 2,
-          y: row * dims.verticalSpacing + dims.height / 2,
-        };
-      case "octagons":
-        return {
-          x: col * dims.horizontalSpacing + dims.width / 2,
-          y: row * dims.verticalSpacing + dims.height / 2,
-        };
-      default:
-        return { x: col * cellSize + cellSize / 2, y: row * cellSize + cellSize / 2 };
-    }
-  };
-
-  // Handle cell click
-  const handleCellClick = (col: number, row: number) => {
-    if (gridType === "none") return;
-    
-    if (toolMode === "light") {
-      // Light placement mode
-      const existingLightIndex = lights.findIndex(
-        (l) => l.column === col && l.row === row
-      );
-
-      if (existingLightIndex >= 0) {
-        setLights((prev) => prev.filter((_, i) => i !== existingLightIndex));
-      } else {
-        setLights((prev) => [...prev, { column: col, row: row, radius: lightRadius, color: lightColor }]);
-      }
-    } else {
-      // Paint mode
-      const existingIndex = selectedCells.findIndex(
-        (c) => c.column === col && c.row === row
-      );
-
-      if (existingIndex >= 0) {
-        setSelectedCells((prev) => prev.filter((_, i) => i !== existingIndex));
-      } else {
-        setSelectedCells((prev) => [...prev, { column: col, row: row, color: currentColor }]);
-      }
-    }
-  };
-
-  // Check if a cell is illuminated by any light
-  const getCellIllumination = (col: number, row: number): number => {
-    if (lightsEnabled) return 1; // Full visibility when lights are on
-    
-    let maxIllumination = 0;
-    for (const light of lights) {
-      const distance = Math.sqrt(
-        Math.pow(col - light.column, 2) + Math.pow(row - light.row, 2)
-      );
-      if (distance <= light.radius) {
-        const illumination = 1 - (distance / light.radius) * 0.7;
-        maxIllumination = Math.max(maxIllumination, illumination);
-      }
-    }
-    return maxIllumination;
-  };
-
-  // Check if cell has a light on it
-  const hasLight = (col: number, row: number): Light | undefined => {
-    return lights.find((l) => l.column === col && l.row === row);
-  };
-
-  // Get cell color
-  const getCellColor = (col: number, row: number): string | null => {
-    const selected = selectedCells.find((c) => c.column === col && c.row === row);
-    return selected ? selected.color : null;
-  };
-
-  // Mouse handlers for panning
-  const handleMouseDown = (e: React.MouseEvent) => {
-    // Left click, middle click, or Alt+click all enable panning
-    if (e.button === 0 || e.button === 1) {
-      setIsDragging(true);
-      setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
-      e.preventDefault();
-    }
-  };
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (isDragging) {
-        setPan({
-          x: e.clientX - dragStart.x,
-          y: e.clientY - dragStart.y,
-        });
-      }
+const BattleMap = forwardRef<BattleMapHandle, BattleMapProps>(
+  (
+    {
+      gridWidth,
+      gridHeight,
+      feetPerCell = 5,
+      zoom = 1,
+      onZoomChange,
+      gridType = "squares",
+      onGridTypeChange,
+      paintColor,
+      paintTexture,
+      paintLight,
+      objectType,
+      objectTexture,
+      lightsEnabled = true,
+      onLightsEnabledChange,
+      toolMode = "paint",
+      lightRadius = 3,
+      lightColor = "#FFAA00",
+      lightPlacementMode = 'grid',
+      onLightPlacementModeChange,
+      backgroundMap = null,
+      onSave,
+      initialData = null,
+      onTestModeChange,
+      onRunningChange,
     },
-    [isDragging, dragStart]
-  );
+    ref
+  ) => {
+    // Refs
+    const containerRef = useRef<HTMLDivElement>(null);
+    const svgRef = useRef<SVGSVGElement>(null);
+    const playerTokenRef = useRef<SVGGElement>(null);
+    const savedPanRef = useRef({ x: 0, y: 0 });
+    const panRef = useRef({ x: 0, y: 0 });
+    const zoomRef = useRef(1);
+    const wallsRef = useRef<WallEdge[]>([]);
+    const doorsRef = useRef<DoorEdge[]>([]);
+    const openDoorsRef = useRef<Set<string>>(new Set());
+    const keysPressedRef = useRef<Set<string>>(new Set());
+    const isRunningRef = useRef(false);
+    const playerPosRef = useRef({ x: 0, y: 0 });
+    const playerDirectionRef = useRef<PlayerDirection>('front');
+    const walkingLegRef = useRef<'left' | 'right'>('left');
 
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
-  }, []);
+    // State
+    const [pan, setPan] = useState({ x: 0, y: 0 });
+    const [playerMoving, setPlayerMoving] = useState(false);
+    const [playerDirection, setPlayerDirection] = useState<PlayerDirection>('front');
+    const [walkingLeg, setWalkingLeg] = useState<'left' | 'right'>('left');
+    const [paintedCells, setPaintedCells] = useState<PaintedCell[]>([]);
+    const [walls, setWalls] = useState<WallEdge[]>([]);
+    const [doors, setDoors] = useState<DoorEdge[]>([]);
+    const [lights, setLights] = useState<Light[]>([]);
+    const [objects, setObjects] = useState<MapObject[]>([]);
+    const [playerSpawn, setPlayerSpawn] = useState<SpawnPoint | null>(null);
+    const [currentColor, setCurrentColor] = useState(paintColor || "#4a90d9");
+    const [currentTexture, setCurrentTexture] = useState<string | null>(paintTexture || null);
+    const [currentLight, setCurrentLight] = useState<number | undefined>(paintLight);
+    const [hoveredEdge, setHoveredEdge] = useState<{ col: number; row: number; edge: EdgeDirection } | null>(null);
+    const [isDrawingWall, setIsDrawingWall] = useState(false);
+    const [selectedCell, setSelectedCell] = useState<PaintedCell | null>(null);
+    const [selectedWall, setSelectedWall] = useState<WallEdge | null>(null);
+    const [selectedDoor, setSelectedDoor] = useState<DoorEdge | null>(null);
+    const [selectedObject, setSelectedObject] = useState<MapObject | null>(null);
+    const [previewRotation, setPreviewRotation] = useState(0);
+    const [mouseGridPos, setMouseGridPos] = useState<{ x: number; y: number } | null>(null);
+    const [isTestMode, setIsTestMode] = useState(false);
+    const [isRunning, setIsRunning] = useState(false);
+    const [openDoors, setOpenDoors] = useState<Set<string>>(new Set());
+    const [showCoordinates, setShowCoordinates] = useState(false);
+    const [hoveredCell, setHoveredCell] = useState<CellCoordinates | null>(null);
+    const [currentFloor, setCurrentFloor] = useState(0); // Floor level: -2 to 2, 0 is ground
 
-  useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [handleMouseMove, handleMouseUp]);
+    // Keep refs in sync with state
+    wallsRef.current = walls;
+    doorsRef.current = doors;
+    openDoorsRef.current = openDoors;
+    zoomRef.current = zoom;
 
-  // Zoom handler - zooms toward mouse position
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    
-    const container = containerRef.current;
-    if (!container) return;
-    
-    const rect = container.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    
-    // Calculate position in map coordinates before zoom
-    const mapX = (mouseX - pan.x) / zoom;
-    const mapY = (mouseY - pan.y) / zoom;
-    
-    // Calculate new zoom
-    const zoomFactor = e.deltaY > 0 ? -0.1 : 0.1;
-    const newZoom = Math.min(Math.max(zoom + zoomFactor, 0.2), 3);
-    
-    // Calculate new pan to keep mouse position fixed
-    const newPanX = mouseX - mapX * newZoom;
-    const newPanY = mouseY - mapY * newZoom;
-    
-    setPan({ x: newPanX, y: newPanY });
-    onZoomChange?.(newZoom);
-  };
+    // Calculate cell size and dimensions
+    const cellSize = MAP_SIZE / Math.max(gridWidth, gridHeight);
+    const dims = getCellDimensions(gridType, cellSize);
+    const mapWidth = gridWidth * dims.horizontalSpacing + dims.width / 2;
+    const mapHeight = gridHeight * dims.verticalSpacing + dims.height / 2;
 
-  // Clear all selected cells
-  const clearSelection = () => {
-    setSelectedCells([]);
-  };
-
-  // Reset view
-  const resetView = () => {
-    onZoomChange?.(1);
-    setPan({ x: 0, y: 0 });
-  };
-
-  // Color palette
-  const colorPalette = [
-    { color: "#4a90d9", name: "Water" },
-    { color: "#2d5a27", name: "Forest" },
-    { color: "#8b7355", name: "Mountain" },
-    { color: "#f4e4bc", name: "Desert" },
-    { color: "#ffffff", name: "Snow" },
-    { color: "#4a4a4a", name: "Stone" },
-    { color: "#8b0000", name: "Lava" },
-    { color: "#9932cc", name: "Magic" },
-  ];
-
-  // Generate grid cells
-  const cells: React.JSX.Element[] = [];
-  if (gridType !== "none") {
-    for (let row = 0; row < gridHeight; row++) {
-      for (let col = 0; col < gridWidth; col++) {
-        const { x, y } = getCellCenter(col, row);
-        const cellColor = getCellColor(col, row);
-        const isHovered = hoveredCell?.column === col && hoveredCell?.row === row;
-        const illumination = getCellIllumination(col, row);
-        const cellLight = hasLight(col, row);
-
-        // Calculate darkness overlay
-        const darknessOpacity = lightsEnabled ? 0 : (1 - illumination) * 0.95;
-
-        cells.push(
-          <g
-            key={`${col}-${row}`}
-            onClick={() => handleCellClick(col, row)}
-            onMouseEnter={() => setHoveredCell({ column: col, row: row })}
-            onMouseLeave={() => setHoveredCell(null)}
-            style={{ cursor: "pointer" }}
-          >
-            {/* Cell fill */}
-            <polygon
-              points={getCellPath(x, y)}
-              fill={cellColor || (isHovered ? "rgba(255, 255, 255, 0.1)" : "transparent")}
-              stroke="rgba(255, 255, 255, 0.25)"
-              strokeWidth={isHovered ? 2 : 1}
-              className="transition-all duration-100"
-            />
-            {/* Darkness overlay when lights are off */}
-            {!lightsEnabled && (
-              <polygon
-                points={getCellPath(x, y)}
-                fill={`rgba(0, 0, 0, ${darknessOpacity})`}
-                stroke="none"
-                pointerEvents="none"
-              />
-            )}
-            {/* Light indicator */}
-            {cellLight && (
-              <>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={cellSize * 0.3}
-                  fill={cellLight.color}
-                  opacity={0.9}
-                />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={cellSize * 0.15}
-                  fill="#ffffff"
-                  opacity={0.8}
-                />
-              </>
-            )}
-            {showCoordinates && (
-              <text
-                x={x}
-                y={y}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fill="rgba(255, 255, 255, 0.5)"
-                fontSize={cellSize * 0.3}
-                fontFamily="monospace"
-              >
-                {col},{row}
-              </text>
-            )}
-          </g>
-        );
+    // Update color/texture when props change
+    useEffect(() => {
+      if (paintColor) {
+        setCurrentColor(paintColor);
       }
-    }
-  }
+      setCurrentTexture(paintTexture || null);
+      setCurrentLight(paintLight);
+    }, [paintColor, paintTexture, paintLight]);
 
-  return (
-    <div 
-      className="flex flex-col rounded-xl overflow-hidden flex-1 h-full"
-      style={{ 
-        backgroundColor: "rgba(0, 0, 0, 0.6)",
-        border: "1px solid rgba(255, 255, 255, 0.1)",
-      }}
-    >
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-gray-700/50">
-        {/* Terrain Colors */}
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Paint</span>
-          <div className="flex gap-1">
-            {colorPalette.map(({ color, name }) => (
-              <button
-                key={color}
-                className={`w-5 h-5 rounded transition-all ${
-                  currentColor === color 
-                    ? "ring-2 ring-amber-400 ring-offset-1 ring-offset-gray-900 scale-110" 
-                    : "hover:scale-110"
-                }`}
-                style={{ backgroundColor: color }}
-                onClick={() => setCurrentColor(color)}
-                title={name}
-              />
-            ))}
+    // Only sync panRef from state when NOT using WASD
+    const wasdActive =
+      keysPressedRef.current.has("w") ||
+      keysPressedRef.current.has("a") ||
+      keysPressedRef.current.has("s") ||
+      keysPressedRef.current.has("d");
+    if (!wasdActive) {
+      panRef.current = pan;
+    }
+
+    // Initialize hooks
+    useMapDataInitialization(
+      initialData,
+      setPaintedCells,
+      setWalls,
+      setDoors,
+      setLights,
+      setObjects,
+      setPlayerSpawn
+    );
+
+    useRotationControls(gridType, setPreviewRotation);
+    useTestModeNotification(isTestMode, onTestModeChange);
+    useRunningStateNotification(isRunning, onRunningChange);
+    useMouseUpHandler(setIsDrawingWall);
+
+    // Handle save
+    const handleSave = useCallback(() => {
+      if (onSave) {
+        const mapData: MapData = {
+          version: 1,
+          gridWidth,
+          gridHeight,
+          gridType: gridType || "squares",
+          feetPerCell,
+          paintedCells,
+          walls,
+          doors,
+          lights,
+          objects,
+          playerSpawn,
+          backgroundMap,
+        };
+        console.log("Saving map data:", mapData);
+        onSave(mapData);
+      }
+    }, [onSave, gridWidth, gridHeight, gridType, feetPerCell, paintedCells, walls, doors, lights, objects, playerSpawn, backgroundMap]);
+
+    useSaveShortcut(handleSave);
+
+    useEditModePanning(isTestMode, keysPressedRef, panRef, zoomRef, svgRef, setPan);
+
+    useTestModeMovement(
+      isTestMode,
+      cellSize,
+      gridWidth,
+      gridHeight,
+      dims,
+      keysPressedRef,
+      isRunningRef,
+      playerPosRef,
+      playerTokenRef,
+      containerRef,
+      svgRef,
+      wallsRef,
+      doorsRef,
+      openDoorsRef,
+      gridType,
+      playerDirectionRef,
+      setPlayerMoving,
+      setPlayerDirection,
+      walkingLegRef,
+      setWalkingLeg
+    );
+
+    useKeyboardInput(
+      isTestMode,
+      keysPressedRef,
+      isRunningRef,
+      setIsRunning,
+      setIsTestMode,
+      selectedCell,
+      selectedWall,
+      selectedDoor,
+      setSelectedCell,
+      setSelectedWall,
+      setSelectedDoor,
+      zoom,
+      savedPanRef,
+      setPan,
+      svgRef,
+      doorsRef,
+      playerPosRef,
+      cellSize,
+      gridType,
+      dims,
+      setOpenDoors
+    );
+
+    // Expose ref handle
+    useImperativeHandle(
+      ref,
+      () => ({
+        save: handleSave,
+        clear: () => {
+          setPaintedCells([]);
+          setWalls([]);
+          setDoors([]);
+          setLights([]);
+          setPlayerSpawn(null);
+        },
+        rescaleGrid: (oldSize: number, newSize: number) => {
+          // Use utility functions for rescaling
+          setWalls(prev => rescaleCoordinateItems(prev, oldSize, newSize));
+          setDoors(prev => rescaleCoordinateItems(prev, oldSize, newSize));
+          setPaintedCells(prev => rescaleNormalizedItems(prev, oldSize, newSize));
+          setLights(prev => rescaleNormalizedItems(prev, oldSize, newSize));
+          setObjects(prev => rescaleNormalizedItems(prev, oldSize, newSize));
+          setPlayerSpawn(prev => rescaleSpawnPoint(prev, oldSize, newSize));
+          })).filter(obj => 
+            obj.x >= 0 && obj.x <= 1 && 
+            obj.y >= 0 && obj.y <= 1
+          ));
+          
+          if (playerSpawn) {
+            const newX = (playerSpawn.x - 0.5) * scale + 0.5;
+            const newY = (playerSpawn.y - 0.5) * scale + 0.5;
+            if (newX >= 0 && newX <= 1 && newY >= 0 && newY <= 1) {
+              setPlayerSpawn({
+                ...playerSpawn,
+                x: newX,
+                y: newY,
+              });
+            }
+          }
+        },
+        toggleTestMode: () => {
+          if (!isTestMode) {
+            let startX: number, startY: number;
+            if (playerSpawn) {
+              startX = playerSpawn.x * mapWidth;
+              startY = playerSpawn.y * mapHeight;
+            } else {
+              const centerCol = Math.floor(gridWidth / 2);
+              const centerRow = Math.floor(gridHeight / 2);
+              const center = getCellCenter(centerCol, centerRow, gridType, dims, cellSize);
+              startX = center.x;
+              startY = center.y;
+            }
+            playerPosRef.current = { x: startX, y: startY };
+            if (playerTokenRef.current) {
+              playerTokenRef.current.setAttribute("transform", `translate(${startX}, ${startY})`);
+            }
+            savedPanRef.current = { ...pan };
+            const container = containerRef.current;
+            if (container && svgRef.current) {
+              const containerWidth = container.clientWidth;
+              const containerHeight = container.clientHeight;
+              const newPanX = containerWidth / 2 - startX * zoom;
+              const newPanY = containerHeight / 2 - startY * zoom;
+              setPan({ x: newPanX, y: newPanY });
+              panRef.current = { x: newPanX, y: newPanY };
+              svgRef.current.style.transform = `translate(${newPanX}px, ${newPanY}px) scale(${zoom})`;
+            }
+            keysPressedRef.current.clear();
+            isRunningRef.current = false;
+            setIsRunning(false);
+          } else {
+            setPan(savedPanRef.current);
+            panRef.current = savedPanRef.current;
+            if (svgRef.current) {
+              svgRef.current.style.transform = `translate(${savedPanRef.current.x}px, ${savedPanRef.current.y}px) scale(${zoom})`;
+            }
+            keysPressedRef.current.clear();
+          }
+          setIsTestMode(!isTestMode);
+        },
+        isTestMode: () => isTestMode,
+        isRunning: () => isRunning,
+        showCoordinates: () => showCoordinates,
+        setShowCoordinates: (show: boolean) => setShowCoordinates(show),
+      }),
+      [handleSave, isTestMode, isRunning, showCoordinates, playerSpawn, pan, zoom, gridWidth, gridHeight, mapWidth, mapHeight, gridType, dims, cellSize]
+    );
+
+    // Cell click handler
+    const handleCellClick = useCallback(
+      (col: number, row: number) => {
+        if (toolMode === "wall") return;
+
+        const normalized = cellToNormalized(col, row, gridType, dims, cellSize);
+        const tolerance = 0.5 / Math.max(gridWidth, gridHeight);
+
+        // Handle selected object placement
+        if (selectedObject) {
+          if (selectedObject.type === "light" && selectedObject.light) {
+            setLights((prev) => [
+              ...prev,
+              { x: normalized.x, y: normalized.y, radius: selectedObject.light!.radius, color: selectedObject.light!.color },
+            ]);
+            setSelectedObject(null);
+            return;
+          }
+
+          if (selectedObject.type === "door" && selectedObject.door) {
+            const newDoor = { ...selectedObject.door, col, row };
+            setDoors((prev) => [...prev, newDoor]);
+            setSelectedObject(null);
+            return;
+          }
+
+          if (selectedObject.type === "spawn") {
+            setPlayerSpawn({ x: normalized.x, y: normalized.y });
+            setSelectedObject(null);
+            return;
+          }
+
+          const existingIndex = objects.findIndex((o) => {
+            const dx = Math.abs(o.x - normalized.x);
+            const dy = Math.abs(o.y - normalized.y);
+            return dx < tolerance && dy < tolerance;
+          });
+
+          if (existingIndex >= 0) {
+            setObjects((prev) => prev.filter((_, i) => i !== existingIndex));
+          }
+
+          const placedObject: MapObject = {
+            ...selectedObject,
+            id: `${selectedObject.type}-${Date.now()}`,
+            x: normalized.x,
+            y: normalized.y,
+            rotation: previewRotation,
+          };
+          setObjects((prev) => [...prev, placedObject]);
+          setSelectedObject(null);
+          return;
+        }
+
+        // Handle selected cell placement
+        if (selectedCell) {
+          const existingIndex = paintedCells.findIndex((c) => {
+            const dx = Math.abs(c.x - normalized.x);
+            const dy = Math.abs(c.y - normalized.y);
+            return dx < tolerance && dy < tolerance && (c.floor ?? 0) === currentFloor;
+          });
+
+          if (existingIndex >= 0) {
+            setPaintedCells((prev) => prev.filter((_, i) => i !== existingIndex));
+          }
+
+          setPaintedCells((prev) => [
+            ...prev,
+            {
+              x: normalized.x,
+              y: normalized.y,
+              color: selectedCell.color,
+              texture: selectedCell.texture,
+              light: selectedCell.light,
+              shapeType: selectedCell.shapeType || gridType,
+              floor: currentFloor,
+            },
+          ]);
+          setSelectedCell(null);
+          return;
+        }
+
+        // Select mode
+        if (toolMode === "select") {
+          const existingObject = objects.find((o) => {
+            const dx = Math.abs(o.x - normalized.x);
+            const dy = Math.abs(o.y - normalized.y);
+            return dx < tolerance && dy < tolerance;
+          });
+
+          if (existingObject) {
+            setObjects((prev) => prev.filter((o) => o.id !== existingObject.id));
+            setSelectedObject(existingObject);
+            setPreviewRotation(existingObject.rotation || 0);
+            return;
+          }
+
+          const existingLight = lights.find((l) => {
+            const dx = Math.abs(l.x - normalized.x);
+            const dy = Math.abs(l.y - normalized.y);
+            return dx < tolerance && dy < tolerance;
+          });
+
+          if (existingLight) {
+            setLights((prev) => prev.filter((l) => l !== existingLight));
+            setSelectedObject({
+              id: `light-${Date.now()}`,
+              type: "light",
+              x: existingLight.x,
+              y: existingLight.y,
+              color: existingLight.color,
+              light: { radius: existingLight.radius, color: existingLight.color },
+            });
+            return;
+          }
+
+          const edgeDirections: EdgeDirection[] = ["top", "right", "bottom", "left"];
+          for (const edge of edgeDirections) {
+            const existingDoor = doors.find((d) => d.col === col && d.row === row && d.edge === edge);
+            if (existingDoor) {
+              setDoors((prev) => prev.filter((d) => d !== existingDoor));
+              setSelectedObject({
+                id: `door-${Date.now()}`,
+                type: "door",
+                x: normalized.x,
+                y: normalized.y,
+                door: existingDoor,
+              });
+              return;
+            }
+          }
+
+          if (playerSpawn) {
+            const dx = Math.abs(playerSpawn.x - normalized.x);
+            const dy = Math.abs(playerSpawn.y - normalized.y);
+            if (dx < tolerance && dy < tolerance) {
+              const spawnPos = { ...playerSpawn };
+              setPlayerSpawn(null);
+              setSelectedObject({
+                id: `spawn-${Date.now()}`,
+                type: "spawn",
+                x: spawnPos.x,
+                y: spawnPos.y,
+              });
+              return;
+            }
+          }
+
+          return;
+        }
+
+        // Spawn mode
+        if (toolMode === "spawn") {
+          setPlayerSpawn({ x: normalized.x, y: normalized.y });
+          return;
+        }
+
+        // Erase mode - delete anything at this location
+        if (toolMode === "erase") {
+          // Remove painted cell
+          const existingCellIndex = paintedCells.findIndex((c) => {
+            const dx = Math.abs(c.x - normalized.x);
+            const dy = Math.abs(c.y - normalized.y);
+            return dx < tolerance && dy < tolerance && (c.floor ?? 0) === currentFloor;
+          });
+          if (existingCellIndex >= 0) {
+            setPaintedCells((prev) => prev.filter((_, i) => i !== existingCellIndex));
+            return;
+          }
+
+          // Remove object
+          const existingObjectIndex = objects.findIndex((o) => {
+            const dx = Math.abs(o.x - normalized.x);
+            const dy = Math.abs(o.y - normalized.y);
+            return dx < tolerance && dy < tolerance && (o.floor ?? 0) === currentFloor;
+          });
+          if (existingObjectIndex >= 0) {
+            setObjects((prev) => prev.filter((_, i) => i !== existingObjectIndex));
+            return;
+          }
+
+          // Remove light
+          const existingLightIndex = lights.findIndex((l) => {
+            const dx = Math.abs(l.x - normalized.x);
+            const dy = Math.abs(l.y - normalized.y);
+            return dx < tolerance && dy < tolerance && (l.floor ?? 0) === currentFloor;
+          });
+          if (existingLightIndex >= 0) {
+            setLights((prev) => prev.filter((_, i) => i !== existingLightIndex));
+            return;
+          }
+
+          // Remove spawn point
+          if (playerSpawn) {
+            const dx = Math.abs(playerSpawn.x - normalized.x);
+            const dy = Math.abs(playerSpawn.y - normalized.y);
+            if (dx < tolerance && dy < tolerance) {
+              setPlayerSpawn(null);
+              return;
+            }
+          }
+
+          return;
+        }
+
+        // Object mode
+        if (toolMode === "object" && objectType) {
+          const existingIndex = objects.findIndex((o) => {
+            const dx = Math.abs(o.x - normalized.x);
+            const dy = Math.abs(o.y - normalized.y);
+            return dx < tolerance && dy < tolerance;
+          });
+
+          if (existingIndex >= 0) {
+            setObjects((prev) => prev.filter((_, i) => i !== existingIndex));
+          } else {
+            const newObject: MapObject = {
+              id: `${objectType}-${Date.now()}`,
+              type: objectType,
+              x: normalized.x,
+              y: normalized.y,
+              texture: objectTexture,
+              color: currentColor,
+              rotation: previewRotation,
+              floor: currentFloor,
+            };
+            setObjects((prev) => [...prev, newObject]);
+          }
+          return;
+        }
+
+        // Light mode
+        if (toolMode === "light") {
+          const existingLightIndex = lights.findIndex((l) => {
+            const dx = Math.abs(l.x - normalized.x);
+            const dy = Math.abs(l.y - normalized.y);
+            return dx < tolerance && dy < tolerance && (l.floor ?? 0) === currentFloor;
+          });
+
+          if (existingLightIndex >= 0) {
+            setLights((prev) => prev.filter((_, i) => i !== existingLightIndex));
+          } else {
+            setLights((prev) => [...prev, { x: normalized.x, y: normalized.y, radius: lightRadius, color: lightColor, floor: currentFloor }]);
+          }
+        } else {
+          // Paint mode - replace existing tile or add new one
+          const existingIndex = paintedCells.findIndex((c) => {
+            const dx = Math.abs(c.x - normalized.x);
+            const dy = Math.abs(c.y - normalized.y);
+            return dx < tolerance && dy < tolerance && (c.floor ?? 0) === currentFloor;
+          });
+
+          const newTile = { x: normalized.x, y: normalized.y, color: currentColor, texture: currentTexture, light: currentLight, shapeType: gridType, floor: currentFloor };
+
+          if (existingIndex >= 0) {
+            // Replace existing tile with new one
+            setPaintedCells((prev) => prev.map((cell, i) => i === existingIndex ? newTile : cell));
+          } else {
+            // Add new tile
+            setPaintedCells((prev) => [...prev, newTile]);
+          }
+        }
+      },
+      [
+        toolMode,
+        gridType,
+        dims,
+        cellSize,
+        gridWidth,
+        gridHeight,
+        selectedObject,
+        selectedCell,
+        previewRotation,
+        objects,
+        lights,
+        doors,
+        playerSpawn,
+        objectType,
+        objectTexture,
+        currentColor,
+        currentTexture,
+        currentLight,
+        lightRadius,
+        lightColor,
+        paintedCells,
+        currentFloor,
+      ]
+    );
+
+    // Cell right click handler
+    const handleCellRightClick = useCallback(
+      (e: React.MouseEvent, col: number, row: number) => {
+        e.preventDefault();
+
+        if (selectedObject) {
+          setSelectedObject(null);
+          return;
+        }
+
+        if (selectedCell) {
+          setSelectedCell(null);
+          return;
+        }
+
+        const normalized = cellToNormalized(col, row, gridType, dims, cellSize);
+        const tolerance = 0.5 / Math.max(gridWidth, gridHeight);
+
+        const existingObject = objects.find((o) => {
+          const dx = Math.abs(o.x - normalized.x);
+          const dy = Math.abs(o.y - normalized.y);
+          return dx < tolerance && dy < tolerance;
+        });
+
+        if (existingObject) {
+          setObjects((prev) => prev.filter((o) => o.id !== existingObject.id));
+          setSelectedObject(existingObject);
+          setPreviewRotation(existingObject.rotation || 0);
+          return;
+        }
+
+        const existingCell = findPaintedCellAt(col, row, paintedCells, gridType, dims, cellSize, gridWidth, gridHeight);
+        if (existingCell) {
+          setPaintedCells((prev) =>
+            prev.filter((c) => {
+              const dx = Math.abs(c.x - existingCell.x);
+              const dy = Math.abs(c.y - existingCell.y);
+              return dx >= tolerance || dy >= tolerance;
+            })
+          );
+          setSelectedCell(existingCell);
+          setSelectedWall(null);
+          setSelectedObject(null);
+        } else {
+          setSelectedCell(null);
+          setSelectedObject(null);
+        }
+      },
+      [selectedObject, selectedCell, gridType, dims, cellSize, gridWidth, gridHeight, objects, paintedCells]
+    );
+
+    // Wall click handler
+    const handleWallClick = useCallback(
+      (col: number, row: number, edge: EdgeDirection, forceAdd: boolean = false) => {
+        if (gridType !== "squares") return;
+
+        // Erase mode - only remove walls, never add
+        if (toolMode === "erase") {
+          setWalls((prev) => {
+            const existingIndex = prev.findIndex((w) => w.col === col && w.row === row && w.edge === edge && (w.floor ?? 0) === currentFloor);
+            if (existingIndex >= 0) {
+              return prev.filter((_, i) => i !== existingIndex);
+            }
+            return prev;
+          });
+          // Also remove any doors at this location
+          setDoors((prev) => {
+            const existingIndex = prev.findIndex((d) => d.col === col && d.row === row && d.edge === edge && (d.floor ?? 0) === currentFloor);
+            if (existingIndex >= 0) {
+              return prev.filter((_, i) => i !== existingIndex);
+            }
+            return prev;
+          });
+          return;
+        }
+
+        if (selectedWall) {
+          // Always overwrite - remove existing and add new
+          setWalls((prev) => {
+            const filtered = prev.filter((w) => !(w.col === col && w.row === row && w.edge === edge && (w.floor ?? 0) === currentFloor));
+            return [...filtered, { col, row, edge, texture: selectedWall.texture, color: selectedWall.color, floor: currentFloor }];
+          });
+          setSelectedWall(null);
+          return;
+        }
+
+        // Use functional setState to ensure we're working with the latest state
+        setWalls((prev) => {
+          const existingIndex = prev.findIndex((w) => w.col === col && w.row === row && w.edge === edge && (w.floor ?? 0) === currentFloor);
+          
+          if (existingIndex >= 0) {
+            if (!forceAdd) {
+              // Click on existing wall removes it (toggle off)
+              return prev.filter((_, i) => i !== existingIndex);
+            } else {
+              // Force add overwrites with current texture
+              const filtered = prev.filter((_, i) => i !== existingIndex);
+              return [...filtered, { col, row, edge, texture: currentTexture, color: currentColor, floor: currentFloor }];
+            }
+          } else {
+            return [...prev, { col, row, edge, texture: currentTexture, color: currentColor, floor: currentFloor }];
+          }
+        });
+      },
+      [gridType, selectedWall, currentTexture, currentColor, currentFloor, toolMode]
+    );
+
+    // Light click handler for 3D view
+    const handleLightClick = useCallback(
+      (col: number, row: number) => {
+        const normalized = cellToNormalized(col, row, gridType, dims, cellSize);
+        const tolerance = 0.5 / Math.max(gridWidth, gridHeight);
+
+        const existingLightIndex = lights.findIndex((l) => {
+          const dx = Math.abs(l.x - normalized.x);
+          const dy = Math.abs(l.y - normalized.y);
+          return dx < tolerance && dy < tolerance && (l.floor ?? 0) === currentFloor;
+        });
+
+        if (existingLightIndex >= 0) {
+          setLights((prev) => prev.filter((_, i) => i !== existingLightIndex));
+        } else {
+          setLights((prev) => [...prev, { x: normalized.x, y: normalized.y, radius: lightRadius, color: lightColor, floor: currentFloor }]);
+        }
+      },
+      [gridType, dims, cellSize, gridWidth, gridHeight, lights, lightRadius, lightColor, currentFloor]
+    );
+
+    // Light place handler for free placement mode in 3D view
+    const handleLightPlace = useCallback(
+      (lightData: Omit<Light, 'radius' | 'color'>) => {
+        const tolerance = 0.02; // Smaller tolerance for free placement
+
+        // Check if there's already a light very close (for removal)
+        const existingLightIndex = lights.findIndex((l) => {
+          const dx = Math.abs(l.x - lightData.x);
+          const dy = Math.abs(l.y - lightData.y);
+          return dx < tolerance && dy < tolerance && (l.floor ?? 0) === currentFloor;
+        });
+
+        if (existingLightIndex >= 0) {
+          setLights((prev) => prev.filter((_, i) => i !== existingLightIndex));
+        } else {
+          setLights((prev) => [...prev, { 
+            x: lightData.x, 
+            y: lightData.y, 
+            radius: lightRadius, 
+            color: lightColor,
+            wallAttachment: lightData.wallAttachment,
+            floor: currentFloor
+          }]);
+        }
+      },
+      [lights, lightRadius, lightColor, currentFloor]
+    );
+
+    // Object place handler for 3D view (staircases, ladders, etc.)
+    const handleObjectPlace = useCallback(
+      (x: number, y: number, type: string) => {
+        const tolerance = 0.02;
+
+        // Check if there's already an object close by (for removal)
+        const existingIndex = objects.findIndex((o) => {
+          const dx = Math.abs(o.x - x);
+          const dy = Math.abs(o.y - y);
+          return dx < tolerance && dy < tolerance && (o.floor ?? 0) === currentFloor;
+        });
+
+        if (existingIndex >= 0) {
+          setObjects((prev) => prev.filter((_, i) => i !== existingIndex));
+        } else {
+          const newObject: MapObject = {
+            id: `${type}-${Date.now()}`,
+            type: type,
+            x: x,
+            y: y,
+            texture: objectTexture,
+            color: currentColor,
+            rotation: previewRotation,
+            floor: currentFloor,
+          };
+          setObjects((prev) => [...prev, newObject]);
+        }
+      },
+      [objects, objectTexture, currentColor, previewRotation, currentFloor]
+    );
+
+    // Wall right click handler
+    const handleWallRightClick = useCallback(
+      (e: React.MouseEvent, col: number, row: number, edge: EdgeDirection) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const existingWall = walls.find((w) => w.col === col && w.row === row && w.edge === edge);
+        if (existingWall) {
+          setWalls((prev) => prev.filter((w) => !(w.col === col && w.row === row && w.edge === edge)));
+          setSelectedWall(existingWall);
+          setSelectedCell(null);
+        } else {
+          setSelectedWall(null);
+        }
+      },
+      [walls]
+    );
+
+    // Wall drag enter handler
+    const handleWallDragEnter = useCallback(
+      (col: number, row: number, edge: EdgeDirection) => {
+        setHoveredEdge({ col, row, edge });
+        if (isDrawingWall) {
+          handleWallClick(col, row, edge, true);
+        }
+      },
+      [isDrawingWall, handleWallClick]
+    );
+
+    // Door click handler - also creates a wall at the position if one doesn't exist
+    const handleDoorClick = useCallback(
+      (col: number, row: number, edge: EdgeDirection) => {
+        if (gridType !== "squares") return;
+
+        // Check if there's already a wall at this position
+        const hasWall = walls.some(w => 
+          w.col === col && w.row === row && w.edge === edge && (w.floor ?? 0) === currentFloor
+        );
+
+        if (selectedDoor) {
+          const existingIndex = doors.findIndex((d) => 
+            d.col === col && d.row === row && d.edge === edge && (d.floor ?? 0) === currentFloor
+          );
+
+          if (existingIndex >= 0) {
+            setDoors((prev) => prev.filter((_, i) => i !== existingIndex));
+          }
+
+          // Create wall if it doesn't exist
+          if (!hasWall) {
+            setWalls((prev) => [...prev, { col, row, edge, color: currentColor, floor: currentFloor }]);
+          }
+
+          setDoors((prev) => [...prev, { col, row, edge, texture: selectedDoor.texture, color: selectedDoor.color, floor: currentFloor }]);
+          setSelectedDoor(null);
+          return;
+        }
+
+        const existingIndex = doors.findIndex((d) => 
+          d.col === col && d.row === row && d.edge === edge && (d.floor ?? 0) === currentFloor
+        );
+
+        if (existingIndex >= 0) {
+          // Removing a door - also remove the associated wall
+          setDoors((prev) => prev.filter((_, i) => i !== existingIndex));
+          // Optionally remove the wall too when removing the door
+          setWalls((prev) => prev.filter(w => 
+            !(w.col === col && w.row === row && w.edge === edge && (w.floor ?? 0) === currentFloor)
+          ));
+        } else {
+          // Create wall if it doesn't exist
+          if (!hasWall) {
+            setWalls((prev) => [...prev, { col, row, edge, color: currentColor, floor: currentFloor }]);
+          }
+          setDoors((prev) => [...prev, { col, row, edge, texture: currentTexture, color: currentColor, floor: currentFloor }]);
+        }
+      },
+      [gridType, selectedDoor, doors, walls, currentTexture, currentColor, currentFloor]
+    );
+
+    // Door right click handler
+    const handleDoorRightClick = useCallback(
+      (e: React.MouseEvent, col: number, row: number, edge: EdgeDirection) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const existingDoor = doors.find((d) => d.col === col && d.row === row && d.edge === edge);
+        if (existingDoor) {
+          setDoors((prev) => prev.filter((d) => !(d.col === col && d.row === row && d.edge === edge)));
+          setSelectedDoor(existingDoor);
+          setSelectedCell(null);
+          setSelectedWall(null);
+        } else {
+          setSelectedDoor(null);
+        }
+      },
+      [doors]
+    );
+
+    // Object click handler
+    const handleObjectClick = useCallback(
+      (e: React.MouseEvent, obj: MapObject) => {
+        e.stopPropagation();
+        if (toolMode === "select") {
+          setObjects((prev) => prev.filter((o) => o.id !== obj.id));
+          setSelectedObject(obj);
+          setPreviewRotation(obj.rotation || 0);
+        }
+      },
+      [toolMode]
+    );
+
+    // Zoom handler
+    const handleWheel = useCallback(
+      (e: React.WheelEvent) => {
+        e.preventDefault();
+
+        const container = containerRef.current;
+        if (!container) return;
+
+        const rect = container.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        const currentPan = panRef.current;
+        const mapX = (mouseX - currentPan.x) / zoom;
+        const mapY = (mouseY - currentPan.y) / zoom;
+
+        const zoomFactor = e.deltaY > 0 ? -0.1 : 0.1;
+        const newZoom = Math.min(Math.max(zoom + zoomFactor, 0.2), 3);
+
+        const newPanX = mouseX - mapX * newZoom;
+        const newPanY = mouseY - mapY * newZoom;
+
+        panRef.current = { x: newPanX, y: newPanY };
+        setPan({ x: newPanX, y: newPanY });
+
+        if (svgRef.current) {
+          svgRef.current.style.transform = `translate(${newPanX}px, ${newPanY}px) scale(${newZoom})`;
+        }
+
+        onZoomChange?.(newZoom);
+      },
+      [zoom, onZoomChange]
+    );
+
+    // Reset view
+    const resetView = useCallback(() => {
+      onZoomChange?.(1);
+      setPan({ x: 0, y: 0 });
+    }, [onZoomChange]);
+
+    return (
+      <div
+        className="flex flex-col rounded-xl overflow-hidden flex-1 h-full"
+        style={{
+          backgroundColor: "rgba(0, 0, 0, 0.6)",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
+        }}
+      >
+        {/* Toolbar */}
+        <div className="flex items-center gap-2">
+          {/* Simple color palette and reset - inline toolbar */}
+          <div className="flex items-center gap-3 px-2 py-1">
+            <div className="flex gap-1">
+              {['#228B22', '#8B4513', '#808080', '#4169E1', '#FFD700', '#DC143C'].map((color) => (
+                <button
+                  key={color}
+                  className={`w-5 h-5 rounded transition-all ${
+                    currentColor === color ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-gray-900 scale-110' : 'hover:scale-110'
+                  }`}
+                  style={{ backgroundColor: color }}
+                  onClick={() => setCurrentColor(color)}
+                />
+              ))}
+            </div>
+            <button
+              className="px-2 py-1 text-[11px] bg-gray-800/80 hover:bg-gray-700 text-gray-400 hover:text-white rounded transition-colors"
+              onClick={resetView}
+            >
+              Reset View
+            </button>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2">
-          {/* Grid Type Dropdown */}
-          <select
-            value={gridType}
-            onChange={(e) => onGridTypeChange?.(e.target.value as GridType)}
-            className="bg-gray-800/80 text-gray-300 px-2 py-1 rounded border border-gray-700 focus:border-amber-500 focus:outline-none text-[11px]"
-          >
-            <option value="none">No Grid</option>
-            <option value="squares">Squares</option>
-            <option value="hexagons">Hexagons</option>
-          </select>
-
-          <div className="w-px h-4 bg-gray-700" />
-
-          {/* Light Switch */}
-          <button
-            onClick={() => onLightsEnabledChange?.(!lightsEnabled)}
-            className={`flex items-center gap-1.5 px-2 py-1 rounded transition-all ${
-              lightsEnabled 
-                ? "bg-amber-500/20 text-amber-400 hover:bg-amber-500/30" 
-                : "bg-gray-800/80 text-gray-500 hover:bg-gray-700"
-            }`}
-            title={lightsEnabled ? "Turn lights off" : "Turn lights on"}
-          >
-            <span>{lightsEnabled ? "💡" : "🌑"}</span>
-            <span className="text-[11px]">{lightsEnabled ? "On" : "Off"}</span>
-          </button>
-
-          <div className="w-px h-4 bg-gray-700" />
-
-          <label className="flex items-center gap-1.5 text-gray-500 text-[11px] cursor-pointer hover:text-white transition-colors">
-            <input
-              type="checkbox"
-              checked={showCoordinates}
-              onChange={(e) => setShowCoordinates(e.target.checked)}
-              className="w-3 h-3 rounded accent-amber-500"
-            />
-            Coords
-          </label>
-          
-          <button
-            className="px-2 py-1 text-[11px] bg-gray-800/80 hover:bg-gray-700 text-gray-400 hover:text-white rounded transition-colors"
-            onClick={resetView}
-          >
-            Reset
-          </button>
-
-          <button
-            className="px-2 py-1 text-[11px] bg-red-900/40 hover:bg-red-800 text-red-400 hover:text-white rounded transition-colors"
-            onClick={clearSelection}
-          >
-            Clear
-          </button>
-        </div>
-      </div>
-
-      {/* Map */}
-      <div
-        ref={containerRef}
-        className="overflow-hidden cursor-grab active:cursor-grabbing flex-1 no-scrollbar"
-        onMouseDown={handleMouseDown}
-        onWheel={handleWheel}
-        style={{ 
-          touchAction: "none",
-          backgroundColor: "rgba(10, 12, 20, 0.95)",
-          minHeight: "400px",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        <svg
-          width={MAP_SIZE + 20}
-          height={MAP_SIZE + 20}
-          style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-            transformOrigin: "0 0",
-          }}
-        >
-          {/* Background */}
-          <rect
-            x={0}
-            y={0}
-            width={MAP_SIZE + 20}
-            height={MAP_SIZE + 20}
-            fill="rgba(15, 18, 28, 1)"
+        {/* 3D Map */}
+        <div className="flex-1">
+          <BattleMap3D
+            gridWidth={gridWidth}
+            gridHeight={gridHeight}
+            cellSize={cellSize}
+            feetPerCell={feetPerCell}
+            walls={walls}
+            doors={doors}
+            openDoors={openDoors}
+            paintedCells={paintedCells}
+            lights={lights}
+            objects={objects}
+            playerSpawn={playerSpawn}
+            playerPosition={playerPosRef.current}
+            playerPositionRef={playerPosRef}
+            isTestMode={isTestMode}
+            onDoorInteract={(doorKey) => {
+              setOpenDoors(prev => {
+                const newSet = new Set(prev);
+                if (newSet.has(doorKey)) {
+                  newSet.delete(doorKey);
+                } else {
+                  newSet.add(doorKey);
+                }
+                return newSet;
+              });
+            }}
+            onDoorClick={handleDoorClick}
+            onCellClick={handleCellClick}
+            onWallClick={handleWallClick}
+            onLightClick={handleLightClick}
+            onLightPlace={handleLightPlace}
+            onObjectPlace={handleObjectPlace}
+            objectType={objectType}
+            objectColor={currentColor}
+            objectRotation={previewRotation}
+            toolMode={toolMode}
+            wallColor={currentColor}
+            doorColor={currentColor}
+            lightsEnabled={lightsEnabled}
+            lightColor={lightColor}
+            lightPlacementMode={lightPlacementMode}
+            currentFloor={currentFloor}
+            onFloorChange={setCurrentFloor}
           />
-          {/* Background Map Image - always fills the full map area */}
-          {backgroundMap && (
-            <image
-              href={backgroundMap}
-              x={10}
-              y={10}
-              width={MAP_SIZE}
-              height={MAP_SIZE}
-              preserveAspectRatio="xMidYMid meet"
-            />
-          )}
-          <g transform="translate(10, 10)">
-            {cells}
-          </g>
-        </svg>
-      </div>
+        </div>
 
-      {/* Status */}
-      <div className="flex items-center justify-between px-4 py-2 text-[11px] border-t border-gray-700/50">
-        <div className="text-gray-500">
-          {hoveredCell && gridType !== "none" ? (
-            <span className="text-gray-400">
-              ({hoveredCell.column}, {hoveredCell.row}) · {hoveredCell.column * feetPerCell}ft, {hoveredCell.row * feetPerCell}ft
-            </span>
-          ) : (
-            <span>Drag to pan · Click cell to paint · Scroll to zoom</span>
-          )}
-        </div>
-        <div className="text-gray-500">
-          {selectedCells.length > 0 && (
-            <span>{selectedCells.length} painted</span>
-          )}
-        </div>
+        {/* Status */}
+        <HeaderToolbar
+          isTestMode={isTestMode}
+          isRunning={isRunning}
+          toolMode={toolMode}
+          hoveredEdge={hoveredEdge}
+          hoveredCell={hoveredCell}
+          gridType={gridType}
+          feetPerCell={feetPerCell}
+          selectedCell={selectedCell}
+          selectedWall={selectedWall}
+          selectedDoor={selectedDoor}
+          paintedCells={paintedCells}
+          walls={walls}
+          doors={doors}
+          gridWidth={gridWidth}
+          gridHeight={gridHeight}
+          lights={lights}
+          lightPlacementMode={lightPlacementMode}
+          onLightPlacementModeChange={onLightPlacementModeChange}
+          currentFloor={currentFloor}
+        />
       </div>
-    </div>
-  );
-};
+    );
+  }
+);
+
+BattleMap.displayName = "BattleMap";
 
 export default BattleMap;

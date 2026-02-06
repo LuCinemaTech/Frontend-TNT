@@ -1,10 +1,18 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Race, SubRace } from '@/types/characterForge';
 
 interface UseRaceSelectionOptions {
   races: Race[];
+  initialState?: {
+    selectedRace?: string | null;
+    confirmedSubrace?: string | null;
+    viewMode?: 'bloodline' | 'lineage';
+    selectedGender?: 'male' | 'female' | null;
+    showGenderSelection?: boolean;
+    showClassSelection?: boolean;
+  };
 }
 
 interface UseRaceSelectionReturn {
@@ -31,20 +39,75 @@ interface UseRaceSelectionReturn {
   handleBackToGenderSelection: () => void;
 }
 
-export function useRaceSelection({ races }: UseRaceSelectionOptions): UseRaceSelectionReturn {
-  const [selectedRace, setSelectedRace] = useState<string | null>(null);
-  const [selectionAnimating, setSelectionAnimating] = useState(false);
-  const [viewMode, setViewMode] = useState<'bloodline' | 'lineage'>('bloodline');
-  const [showInfoPanel, setShowInfoPanel] = useState(false);
-  const [subraceCardsVisible, setSubraceCardsVisible] = useState(false);
-  const [confirmedSubrace, setConfirmedSubrace] = useState<SubRace | null>(null);
+export function useRaceSelection({ races, initialState }: UseRaceSelectionOptions): UseRaceSelectionReturn {
+  const [selectedRace, setSelectedRace] = useState<string | null>(initialState?.selectedRace ?? null);
+  const [selectionAnimating, setSelectionAnimating] = useState(initialState?.selectedRace ? true : false);
+  const [viewMode, setViewMode] = useState<'bloodline' | 'lineage'>(initialState?.viewMode ?? 'lineage');
+  const [showInfoPanel, setShowInfoPanel] = useState(initialState?.selectedRace && !initialState?.showGenderSelection && !initialState?.showClassSelection ? true : false);
+  const [subraceCardsVisible, setSubraceCardsVisible] = useState(initialState?.selectedRace && !initialState?.showGenderSelection && !initialState?.showClassSelection ? true : false);
+  const [confirmedSubrace, setConfirmedSubrace] = useState<SubRace | null>(() => {
+    if (initialState?.confirmedSubrace && races.length > 0) {
+      const race = races.find(r => r.name === initialState.selectedRace);
+      return race?.subraces?.find(s => s.name === initialState.confirmedSubrace) || null;
+    }
+    return null;
+  });
   const [isTransitioningToClass, setIsTransitioningToClass] = useState(false);
   const [subraceExitDirection, setSubraceExitDirection] = useState<'none' | 'right'>('none');
-  const [showGenderSelection, setShowGenderSelection] = useState(false);
-  const [selectedGender, setSelectedGender] = useState<'male' | 'female' | null>(null);
-  const [showClassSelection, setShowClassSelection] = useState(false);
+  const [showGenderSelection, setShowGenderSelection] = useState(initialState?.showGenderSelection ?? false);
+  const [selectedGender, setSelectedGender] = useState<'male' | 'female' | null>(initialState?.selectedGender ?? null);
+  const [showClassSelection, setShowClassSelection] = useState(initialState?.showClassSelection ?? false);
   const [genderTransitionPhase, setGenderTransitionPhase] = useState<'idle' | 'fadeOther' | 'centerPulse' | 'fadeOut'>('idle');
   const [pendingGender, setPendingGender] = useState<'male' | 'female' | null>(null);
+  
+  // Track if we've applied initial state to avoid re-applying
+  const hasAppliedInitialState = useRef(false);
+  
+  // Apply initial state when it becomes available (for localStorage restoration)
+  useEffect(() => {
+    // Only apply once, and only when we have both initialState and races
+    if (hasAppliedInitialState.current) return;
+    if (!initialState) return;
+    if (races.length === 0) return;
+    
+    // Check if there's actually state to restore
+    if (!initialState.selectedRace && !initialState.showGenderSelection && !initialState.showClassSelection) {
+      hasAppliedInitialState.current = true;
+      return;
+    }
+    
+    hasAppliedInitialState.current = true;
+    
+    if (initialState.selectedRace) {
+      setSelectedRace(initialState.selectedRace);
+      setSelectionAnimating(true);
+      setViewMode(initialState.viewMode ?? 'lineage');
+      
+      if (initialState.confirmedSubrace) {
+        const race = races.find(r => r.name === initialState.selectedRace);
+        const subrace = race?.subraces?.find(s => s.name === initialState.confirmedSubrace);
+        if (subrace) {
+          setConfirmedSubrace(subrace);
+        }
+      }
+      
+      if (initialState.selectedGender) {
+        setSelectedGender(initialState.selectedGender);
+      }
+      
+      if (initialState.showGenderSelection) {
+        setShowGenderSelection(true);
+        setShowClassSelection(false);
+      } else if (initialState.showClassSelection) {
+        setShowGenderSelection(false);
+        setShowClassSelection(true);
+      } else {
+        // On subrace selection screen
+        setSubraceCardsVisible(true);
+        setShowInfoPanel(true);
+      }
+    }
+  }, [initialState, races]);
 
   const selectedRaceObject = races.find(r => r.name === selectedRace);
 

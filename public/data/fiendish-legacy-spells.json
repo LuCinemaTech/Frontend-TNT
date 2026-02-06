@@ -1,0 +1,96 @@
+{
+  "baseCantrip": {
+    "name": "Thaumaturgy",
+    "school": "Transmutation",
+    "castingTime": "1 action",
+    "range": "30 feet",
+    "duration": "Up to 1 min",
+    "description": "You manifest a minor wonder within range. Create harmless sensory effects, alter flames, cause tremors, or boom your voice up to three times as loud."
+  },
+  "legacies": {
+    "infernal": {
+      "name": "Infernal",
+      "description": "Infernal tieflings draw their power from the Nine Hells, wielding fire and darkness.",
+      "cantrip": {
+        "name": "Fire Bolt",
+        "school": "Evocation",
+        "castingTime": "1 action",
+        "range": "120 feet",
+        "duration": "Instantaneous",
+        "description": "You hurl a mote of fire at a creature or object. On a hit, the target takes 1d10 fire damage. A flammable object hit ignites."
+      },
+      "level3": {
+        "name": "Hellish Rebuke",
+        "school": "Evocation",
+        "castingTime": "1 reaction",
+        "range": "60 feet",
+        "duration": "Instantaneous",
+        "description": "You point your finger, and the creature that damaged you is surrounded by hellish flames. It takes 2d10 fire damage on a failed DEX save."
+      },
+      "level5": {
+        "name": "Darkness",
+        "school": "Evocation",
+        "castingTime": "1 action",
+        "range": "60 feet",
+        "duration": "Conc, 10 min",
+        "description": "Magical darkness spreads from a point to fill a 15-foot-radius sphere. Darkvision can't see through it, and nonmagical light can't illuminate it."
+      }
+    },
+    "abyssal": {
+      "name": "Abyssal",
+      "description": "Abyssal tieflings draw their power from the Abyss, wielding poison and corruption.",
+      "cantrip": {
+        "name": "Poison Spray",
+        "school": "Conjuration",
+        "castingTime": "1 action",
+        "range": "30 feet",
+        "duration": "Instantaneous",
+        "description": "You extend your hand toward a creature and project a puff of noxious gas. The creature must succeed on a CON save or take 1d12 poison damage."
+      },
+      "level3": {
+        "name": "Ray of Sickness",
+        "school": "Necromancy",
+        "castingTime": "1 action",
+        "range": "60 feet",
+        "duration": "Instantaneous",
+        "description": "A ray of sickening greenish energy lashes out toward a creature. On a hit, the target takes 2d8 poison damage and must make a CON save or be poisoned."
+      },
+      "level5": {
+        "name": "Hold Person",
+        "school": "Enchantment",
+        "castingTime": "1 action",
+        "range": "60 feet",
+        "duration": "Conc, 1 min",
+        "description": "Choose a humanoid. The target must succeed on a WIS save or be paralyzed for the duration."
+      }
+    },
+    "chthonic": {
+      "name": "Chthonic",
+      "description": "Chthonic tieflings draw their power from the underworld, wielding necrotic energy and death magic.",
+      "cantrip": {
+        "name": "Chill Touch",
+        "school": "Necromancy",
+        "castingTime": "1 action",
+        "range": "120 feet",
+        "duration": "1 round",
+        "description": "You create a ghostly skeletal hand. On a hit, the target takes 1d8 necrotic damage and can't regain HP until your next turn."
+      },
+      "level3": {
+        "name": "False Life",
+        "school": "Necromancy",
+        "castingTime": "1 action",
+        "range": "Self",
+        "duration": "1 hour",
+        "description": "Bolstering yourself with a necromantic facsimile of life, you gain 1d4 + 4 temporary hit points for the duration."
+      },
+      "level5": {
+        "name": "Ray of Enfeeblement",
+        "school": "Necromancy",
+        "castingTime": "1 action",
+        "range": "60 feet",
+        "duration": "Conc, 1 min",
+        "description": "A black beam of enervating energy springs from your finger. On a hit, the target deals only half damage with weapon attacks using Strength."
+      }
+    }
+  }
+}

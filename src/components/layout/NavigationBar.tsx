@@ -90,7 +90,7 @@ export default function NavigationBar() {
           <div className="flex items-center gap-3" ref={dropdownRef} style={{ width: '280px', flexShrink: 0 }}>
             <Link href="/">
               <img 
-                src="/images/icons/logo.png" 
+                src="/images/icons/logo/logo.png" 
                 alt="Logo" 
                 style={{ width: '65px', height: '60px', borderRadius: '50%', cursor: 'pointer' }}
               />

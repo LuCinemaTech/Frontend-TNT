@@ -33,3 +33,8 @@ export interface Session {
 // Character Forge types
 export * from './characterForge';
 
+// Battle Map types
+export * from './battleMap';
+
+// Dice types
+export * from './dice';

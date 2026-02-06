@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { Race } from '@/types/characterForge';
-import RaceCard from '../RaceCard';
+import RaceCard from '../race-selection/RaceCard';
 
 interface MobileRaceCarouselProps {
   races: Race[];

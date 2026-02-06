@@ -112,3 +112,53 @@ export function getActiveIndex(position: number, totalItems: number): number {
   if (totalItems === 0) return 0;
   return ((Math.round(position) % totalItems) + totalItems) % totalItems;
 }
+
+/**
+ * Calculate the visual style for a vertical carousel card
+ */
+export function calculateVerticalCardStyle({
+  index,
+  position,
+  totalItems,
+  isDragging,
+  cardSpacing = 140
+}: {
+  index: number;
+  position: number;
+  totalItems: number;
+  isDragging: boolean;
+  cardSpacing?: number;
+}): CardStyle {
+  if (totalItems === 0) {
+    return {
+      transform: 'none',
+      zIndex: 0,
+      opacity: 1,
+      filter: 'none',
+      transition: 'none'
+    };
+  }
+
+  // Normal carousel positioning (vertical)
+  const positionMod = ((position % totalItems) + totalItems) % totalItems;
+  let diff = index - positionMod;
+  
+  if (diff > totalItems / 2) diff -= totalItems;
+  if (diff < -totalItems / 2) diff += totalItems;
+  
+  const absPos = Math.abs(diff);
+  
+  const yOffset = diff * cardSpacing;
+  const zIndex = Math.round(100 - absPos * 10);
+  const scale = Math.max(0.7, 1 - absPos * 0.1);
+  const opacity = 1; // Keep cards fully opaque to prevent see-through issues
+  const blur = Math.min(absPos * 2.5, 6);
+  
+  return {
+    transform: `translateY(${yOffset}px) scale(${scale})`,
+    zIndex,
+    opacity,
+    filter: `blur(${blur}px)`,
+    transition: isDragging ? 'none' : 'all 0.4s ease-out',
+  };
+}

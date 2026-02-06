@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
+import { enemiesApi } from '@/utils/api';
 
 interface Enemy {
   name: string;
@@ -27,10 +28,27 @@ export default function EnemiesPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/data/enemies.json')
-      .then(response => response.json())
-      .then(data => {
-        setEnemiesByCR(data);
+    enemiesApi.getAll()
+      .then((data: any[]) => {
+        // Group enemies by challenge rating
+        const grouped: EnemiesByCR = {};
+        data.forEach(enemy => {
+          const cr = enemy.cr || enemy.challenge_rating || '0';
+          if (!grouped[cr]) {
+            grouped[cr] = [];
+          }
+          grouped[cr].push({
+            name: enemy.name,
+            type: enemy.enemy_type || enemy.type,
+            cr: cr,
+            ac: enemy.ac || enemy.armor_class,
+            hp: enemy.hp || enemy.hit_points,
+            speed: enemy.speed,
+            description: enemy.description,
+            game: enemy.game,
+          });
+        });
+        setEnemiesByCR(grouped);
         setLoading(false);
       })
       .catch(error => {

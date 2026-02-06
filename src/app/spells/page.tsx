@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
+import { spellsApi } from '@/utils/api';
 
 interface Spell {
   name: string;
@@ -26,12 +27,28 @@ export default function SpellsPage() {
   const [selectedSpell, setSelectedSpell] = useState<Spell | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Load spells data on mount
+  // Load spells data from API on mount
   useEffect(() => {
-    fetch('/data/spells.json')
-      .then(response => response.json())
-      .then(data => {
-        setSpellsByLevel(data);
+    spellsApi.getAll()
+      .then(apiSpells => {
+        // Group spells by level
+        const grouped: SpellsByLevel = {};
+        for (const spell of apiSpells) {
+          const level = spell.level || 'Cantrip';
+          if (!grouped[level]) {
+            grouped[level] = [];
+          }
+          grouped[level].push({
+            name: spell.name,
+            level: spell.level,
+            school: spell.school,
+            castingTime: spell.casting_time,
+            range: spell.spell_range,
+            duration: spell.duration,
+            description: spell.description,
+          });
+        }
+        setSpellsByLevel(grouped);
         setLoading(false);
       })
       .catch(error => {
@@ -100,11 +117,13 @@ export default function SpellsPage() {
     const colors: { [key: string]: string } = {
       'Abjuration': '#4a9eff',
       'Conjuration': '#ffd700',
+      'Abjuration': '#ffffff',
+      'Conjuration': '#60a5fa',
       'Divination': '#c0c0c0',
       'Enchantment': '#ff69b4',
       'Evocation': '#ff4500',
       'Illusion': '#9932cc',
-      'Necromancy': '#228b22',
+      'Necromancy': '#a7f3d0',
       'Transmutation': '#ff8c00'
     };
     return colors[school] || '#888';

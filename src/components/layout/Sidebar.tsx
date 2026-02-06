@@ -23,6 +23,12 @@ const forgeItems = [
   { name: 'Environment Forge', href: '/environment-forge', icon: '🌲' },
 ];
 
+const modeItems = [
+  { name: 'Dungeon Crawl', href: '/mode/dungeon-crawl', icon: '🏰' },
+  { name: 'PvP', href: '/mode/pvp', icon: '⚔️' },
+  { name: 'PvE', href: '/mode/pve', icon: '🎯' },
+];
+
 const resourceItems = [
   { name: 'Spells', href: '/spells', icon: '✨' },
   { name: 'Creatures', href: '/enemies', icon: '👹' },
@@ -38,6 +44,7 @@ interface UserProfile {
 
 export default function Sidebar() {
   const [isExpanded, setIsExpanded] = useState<boolean | null>(null);
+  const [isModeDropdownOpen, setIsModeDropdownOpen] = useState<boolean | null>(null);
   const [isForgeDropdownOpen, setIsForgeDropdownOpen] = useState<boolean | null>(null);
   const [isResourcesDropdownOpen, setIsResourcesDropdownOpen] = useState<boolean | null>(null);
   const [isGameDropdownOpen, setIsGameDropdownOpen] = useState(false);
@@ -98,11 +105,13 @@ export default function Sidebar() {
   // Load saved sidebar state from localStorage on mount
   useEffect(() => {
     const savedExpanded = localStorage.getItem('sidebarExpanded');
+    const savedModeDropdown = localStorage.getItem('sidebarModeDropdown');
     const savedForgeDropdown = localStorage.getItem('sidebarForgeDropdown');
     const savedResourcesDropdown = localStorage.getItem('sidebarResourcesDropdown');
     const savedGameMaster = localStorage.getItem('sidebarGameMaster');
     
     setIsExpanded(savedExpanded === null ? true : savedExpanded === 'true');
+    setIsModeDropdownOpen(savedModeDropdown === null ? true : savedModeDropdown === 'true');
     setIsForgeDropdownOpen(savedForgeDropdown === null ? true : savedForgeDropdown === 'true');
     setIsResourcesDropdownOpen(savedResourcesDropdown === null ? true : savedResourcesDropdown === 'true');
     setIsGameMaster(savedGameMaster === 'true');
@@ -115,6 +124,13 @@ export default function Sidebar() {
     const newValue = !isExpanded;
     setIsExpanded(newValue);
     localStorage.setItem('sidebarExpanded', String(newValue));
+  };
+
+  // Save mode dropdown state to localStorage
+  const handleToggleModeDropdown = () => {
+    const newValue = !isModeDropdownOpen;
+    setIsModeDropdownOpen(newValue);
+    localStorage.setItem('sidebarModeDropdown', String(newValue));
   };
 
   // Save forge dropdown state to localStorage
@@ -153,6 +169,7 @@ export default function Sidebar() {
 
   // Use actual values or defaults for initial render
   const expanded = isExpanded ?? true;
+  const modeOpen = isModeDropdownOpen ?? true;
   const forgeOpen = isForgeDropdownOpen ?? true;
   const resourcesOpen = isResourcesDropdownOpen ?? true;
   const sidebarWidth = expanded ? '280px' : '70px';
@@ -188,7 +205,7 @@ export default function Sidebar() {
         }}
       >
         <img
-          src="/images/icons/logo.png"
+          src="/images/icons/logo/logo.png"
           alt="Tables & Tops Logo"
           onClick={handleToggleExpanded}
           style={{
@@ -449,6 +466,83 @@ export default function Sidebar() {
           </div>
         </Link>
 
+        {/* Mode Dropdown Section */}
+        <div style={{ marginBottom: '8px' }}>
+          <button
+            onClick={handleToggleModeDropdown}
+            style={{
+              width: '100%',
+              padding: expanded ? '12px 16px' : '12px 10px',
+              backgroundColor: 'transparent',
+              border: 'none',
+              color: 'rgba(255, 255, 255, 0.5)',
+              fontSize: '12px',
+              fontWeight: '600',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: expanded ? 'space-between' : 'center',
+              transition: 'color 0.2s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'rgba(255, 255, 255, 0.8)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255, 255, 255, 0.5)')}
+          >
+            {expanded ? 'Mode' : '🎮'}
+            {expanded && (
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 12 12"
+                fill="currentColor"
+                style={{
+                  transform: modeOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="2" fill="none" />
+              </svg>
+            )}
+          </button>
+
+          {(modeOpen || !expanded) && (
+            <div>
+              {modeItems.map((item) => (
+                <Link key={item.name} href={item.href}>
+                  <div
+                    style={{
+                      padding: expanded ? '10px 16px 10px 24px' : '10px',
+                      color: 'rgba(255, 255, 255, 0.8)',
+                      fontSize: '14px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: expanded ? 'flex-start' : 'center',
+                      gap: '12px',
+                      transition: 'background 0.2s, color 0.2s',
+                      borderLeft: expanded ? '3px solid transparent' : 'none',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 107, 53, 0.1)';
+                      e.currentTarget.style.color = '#ff6b35';
+                      e.currentTarget.style.borderLeftColor = '#ff6b35';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.8)';
+                      e.currentTarget.style.borderLeftColor = 'transparent';
+                    }}
+                  >
+                    <span style={{ fontSize: '16px' }}>{item.icon}</span>
+                    {expanded && <span>{item.name}</span>}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Forge Dropdown Section */}
         <div style={{ marginBottom: '8px' }}>
           <button
@@ -677,6 +771,90 @@ export default function Sidebar() {
               )}
             </div>
           </Link>
+        )}
+
+        {/* Dev Image Reload - only in development */}
+        {process.env.NODE_ENV === 'development' && (
+          <div
+            onClick={async () => {
+              const newVer = String(Date.now());
+              (window as any).__imageVersion = newVer;
+              // Persist the version to sessionStorage so it survives page refreshes
+              try {
+                sessionStorage.setItem('dev-image-version', newVer);
+              } catch (e) {}
+              if ((window as any).__preloadedImages) (window as any).__preloadedImages.clear();
+              if ((window as any).__failedImages) (window as any).__failedImages.clear();
+              // Clear sessionStorage caches for preloaded/failed images
+              try {
+                sessionStorage.removeItem('preloaded-images-cache');
+                sessionStorage.removeItem('failed-images-cache');
+              } catch (e) {}
+              
+              // Force browser to bypass HTTP cache by re-fetching images with cache: 'reload'
+              // and updating the src attributes with new version query params
+              try {
+                const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img[src*="/images/"]'));
+                await Promise.all(imgs.map(async (img) => {
+                  try {
+                    const url = new URL(img.src, window.location.origin);
+                    url.searchParams.set('v', newVer);
+                    // Force browser to fetch fresh from server, bypassing cache
+                    await fetch(url.toString(), { cache: 'reload', credentials: 'same-origin' });
+                    // Update the img src to trigger React re-render with new URL
+                    img.src = url.toString();
+                  } catch (e) {
+                    // ignore individual failures
+                  }
+                }));
+
+                // Also handle CSS background-image elements
+                const bgEls = Array.from(document.querySelectorAll<HTMLElement>('[style*="/images/"]'));
+                await Promise.all(bgEls.map(async (el) => {
+                  try {
+                    const bg = el.style.backgroundImage || '';
+                    const match = bg.match(/url\(([^)]+)\)/);
+                    if (!match) return;
+                    let bgUrl = match[1].replace(/(^\s*['"]|['"]\s*$)/g, '');
+                    const url = new URL(bgUrl, window.location.origin);
+                    url.searchParams.set('v', newVer);
+                    await fetch(url.toString(), { cache: 'reload', credentials: 'same-origin' });
+                    el.style.backgroundImage = `url('${url.toString()}')`;
+                  } catch (e) {
+                    // ignore
+                  }
+                }));
+              } catch (e) {
+                // ignore global failure
+              }
+              
+              window.dispatchEvent(new Event('images:reload'));
+              console.info('[DevImageReloader] bumped __imageVersion to', newVer, '- forced browser cache refresh');
+            }}
+            style={{
+              padding: expanded ? '10px 16px 10px 24px' : '10px',
+              color: 'rgba(239, 68, 68, 0.9)',
+              fontSize: '14px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: expanded ? 'flex-start' : 'center',
+              gap: '12px',
+              transition: 'background 0.2s, color 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+              e.currentTarget.style.color = '#ef4444';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.color = 'rgba(239, 68, 68, 0.9)';
+            }}
+            title="Force reload card images (dev only)"
+          >
+            <span style={{ fontSize: '16px' }}>🔄</span>
+            {expanded && <span>Reload Images</span>}
+          </div>
         )}
 
         {/* Settings */}

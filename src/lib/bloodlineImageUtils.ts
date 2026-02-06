@@ -12,7 +12,7 @@ export const bloodlineToLineageImageMap: Record<string, string> = {
   'levistus tiefling': 'levistus-tiefling',
   'mammon tiefling': 'mammon-tiefling',
   'mephistopheles tiefling': 'mephistopheles-tiefling',
-  'custom tiefling': 'tiefling',
+  'custom tiefling': 'custom-tiefling',
   
   // Dwarf bloodlines -> lineage images
   'hill dwarf': 'hill-dwarf',

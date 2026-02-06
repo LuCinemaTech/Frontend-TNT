@@ -4,8 +4,8 @@ import { usePathname } from 'next/navigation';
 import NavigationBar from '@/components/layout/NavigationBar';
 import Footer from '@/components/layout/Footer';
 
-const noHeaderPages = ['/character-forge', '/environment-forge', '/dashboard'];
-const noFooterPages = ['/character-forge', '/environment-forge', '/dashboard'];
+const noHeaderPages = ['/character-forge', '/environment-forge', '/dashboard', '/mode/dungeon-crawl', '/mode/dungeon-crawl/new'];
+const noFooterPages = ['/character-forge', '/environment-forge', '/dashboard', '/mode/dungeon-crawl', '/mode/dungeon-crawl/new'];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

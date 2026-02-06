@@ -12,7 +12,17 @@ import {
   AbilitiesPanel,
   HelpPanel,
   LineageInfoModal,
-  shouldShowLineageInfoModal
+  shouldShowLineageInfoModal,
+  GenderCard,
+  ClassCard,
+  CantripCard,
+  ClassCarouselSection,
+  BackgroundSelection,
+  CantripSelectionSection,
+  SpellSelectionSection,
+  SkillsSelection,
+  AbilityPointsSelection,
+  ConfirmCharacter,
 } from '@/components/character-forge';
 import { MobileRaceCarousel } from '@/components/character-forge/mobile';
 import {
@@ -20,171 +30,50 @@ import {
   useRaceSelection,
   useSubraceSelection,
   useRacesData,
-  useDeviceType
+  useDeviceType,
+  useClassCarousel,
+  useCantripSelection,
+  useSpellSelection,
+  useBackgroundSelection,
+  useWindowWidth,
+  useCharacterForgeProgress,
+  useImagePreloader,
 } from '@/hooks';
 import { calculateCardStyle } from '@/lib/cardStyles';
-import { getRaceBackgroundImage } from '@/lib/imageUtils';
-import { SubRace } from '@/types/characterForge';
-
-// Map bloodline names to their lineage image names for gender selection
-const bloodlineToLineageImageMap: Record<string, string> = {
-  // Tiefling bloodlines -> lineage images
-  'asmodeus tiefling': 'infernal-tiefling',
-  'baalzebul tiefling': 'abyssal-tiefling',
-  'zariel tiefling': 'chthonic-tiefling',
-  'dispater tiefling': 'dispater-tiefling',
-  'fierna tiefling': 'fierna-tiefling',
-  'glasya tiefling': 'glasya-tiefling',
-  'levistus tiefling': 'levistus-tiefling',
-  'mammon tiefling': 'mammon-tiefling',
-  'mephistopheles tiefling': 'mephistopheles-tiefling',
-  'custom tiefling': 'tiefling',
-  
-  // Dwarf bloodlines
-  'hill dwarf': 'hill-dwarf',
-  'mountain dwarf': 'mountain-dwarf',
-  
-  // Elf bloodlines
-  'high elf': 'high-elf',
-  'wood elf': 'wood-elf',
-  'dark elf': 'drow',
-  'drow': 'drow',
-  
-  // Halfling bloodlines
-  'lightfoot': 'lightfoot-halfling',
-  'stout': 'stout-halfling',
-  'lightfoot halfling': 'lightfoot-halfling',
-  'stout halfling': 'stout-halfling',
-  
-  // Human bloodlines
-  'standard human': 'human',
-  'variant human': 'human',
-  
-  // Dragonborn bloodlines
-  'chromatic': 'chromatic-dragonborn',
-  'metallic': 'metallic-dragonborn',
-  'chromatic dragonborn': 'chromatic-dragonborn',
-  'metallic dragonborn': 'metallic-dragonborn',
-  
-  // Gnome bloodlines
-  'forest gnome': 'forest-gnome',
-  'rock gnome': 'rock-gnome',
-  
-  // Half-Elf bloodlines
-  'half-elf (high)': 'half-elf',
-  'half-elf (wood)': 'half-elf',
-  
-  // Half-Orc bloodlines
-  'standard half-orc': 'half-orc',
-  'mark of finding': 'half-orc',
-  
-  // Orc bloodlines
-  'gruumsh orc': 'orc',
-  'exiled orc': 'orc',
-  
-  // Goliath bloodlines
-  'stone goliath': 'goliath',
-  'cloud goliath': 'goliath',
-  'storm goliath': 'goliath',
-};
-
-// Map bloodlines to their SRD-only class image folder and lineage name
-// SRD 5.1 Creative Commons races: Human, Elf (High), Dwarf (Hill), Halfling (Lightfoot), 
-// Dragonborn, Gnome (Rock), Half-Elf, Half-Orc, Tiefling
-const bloodlineToClassImageInfo: Record<string, { folder: string; lineage: string }> = {
-  // Tiefling bloodlines -> all map to infernal (SRD only has infernal tiefling)
-  'asmodeus tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'baalzebul tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'zariel tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'dispater tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'fierna tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'glasya tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'levistus tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'mammon tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'mephistopheles tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  'custom tiefling': { folder: 'tieflings', lineage: 'infernal' },
-  
-  // Dwarf bloodlines -> all map to hill dwarf (SRD only has hill dwarf)
-  'hill dwarf': { folder: 'dwarves', lineage: 'hill' },
-  'mountain dwarf': { folder: 'dwarves', lineage: 'hill' },
-  
-  // Elf bloodlines -> all map to high elf (SRD only has high elf)
-  'high elf': { folder: 'elves', lineage: 'high' },
-  'wood elf': { folder: 'elves', lineage: 'high' },
-  'dark elf': { folder: 'elves', lineage: 'high' },
-  'drow': { folder: 'elves', lineage: 'high' },
-  
-  // Halfling bloodlines -> all map to lightfoot (SRD only has lightfoot)
-  'lightfoot': { folder: 'halflings', lineage: 'lightfoot' },
-  'stout': { folder: 'halflings', lineage: 'lightfoot' },
-  'lightfoot halfling': { folder: 'halflings', lineage: 'lightfoot' },
-  'stout halfling': { folder: 'halflings', lineage: 'lightfoot' },
-  
-  // Human bloodlines
-  'standard human': { folder: 'humans', lineage: 'standard' },
-  'variant human': { folder: 'humans', lineage: 'standard' },
-  
-  // Dragonborn bloodlines -> SRD has base dragonborn
-  'chromatic': { folder: 'dragonborn', lineage: 'chromatic' },
-  'metallic': { folder: 'dragonborn', lineage: 'chromatic' },
-  'chromatic dragonborn': { folder: 'dragonborn', lineage: 'chromatic' },
-  'metallic dragonborn': { folder: 'dragonborn', lineage: 'chromatic' },
-  
-  // Gnome bloodlines -> all map to rock gnome (SRD only has rock gnome)
-  'forest gnome': { folder: 'gnomes', lineage: 'rock' },
-  'rock gnome': { folder: 'gnomes', lineage: 'rock' },
-  
-  // Half-Elf bloodlines
-  'half-elf (high)': { folder: 'half-elves', lineage: 'standard' },
-  'half-elf (wood)': { folder: 'half-elves', lineage: 'standard' },
-  
-  // Half-Orc bloodlines
-  'standard half-orc': { folder: 'half-orcs', lineage: 'standard' },
-  'mark of finding': { folder: 'half-orcs', lineage: 'standard' },
-  
-  // Orc bloodlines -> map to half-orc (Orc not in SRD)
-  'gruumsh orc': { folder: 'half-orcs', lineage: 'standard' },
-  'exiled orc': { folder: 'half-orcs', lineage: 'standard' },
-  
-  // Goliath bloodlines -> not in SRD, default to human
-  'stone goliath': { folder: 'humans', lineage: 'standard' },
-  'cloud goliath': { folder: 'humans', lineage: 'standard' },
-  'storm goliath': { folder: 'humans', lineage: 'standard' },
-};
-
-// Get the lineage image name for gender selection
-function getGenderImageName(subrace: SubRace): string {
-  const subraceLower = subrace.name.toLowerCase();
-  if (bloodlineToLineageImageMap[subraceLower]) {
-    return bloodlineToLineageImageMap[subraceLower];
-  }
-  return subraceLower.replace(/\s+/g, '-');
-}
-
-// Get the class image path based on class, gender, and subrace
-// Format: /images/classes/{folder}/{class}-{gender}-{lineage}.png
-function getClassImagePath(className: string, gender: 'male' | 'female' | null, subrace: SubRace | null): string {
-  if (!gender || !subrace) {
-    return `/images/classes/${className.toLowerCase()}-pfp.png`;
-  }
-  
-  const subraceLower = subrace.name.toLowerCase();
-  const imageInfo = bloodlineToClassImageInfo[subraceLower];
-  
-  if (imageInfo) {
-    return `/images/classes/${imageInfo.folder}/${className.toLowerCase()}-${gender}-${imageInfo.lineage}.png`;
-  }
-  
-  // Fallback to generic class image
-  return `/images/classes/${className.toLowerCase()}-pfp.png`;
-}
+import { getRaceBackgroundImage, getRaceLayerImage, getCantripLayerImage, getSpellLayerImage } from '@/lib/imageUtils';
+import { getBackgroundBaseImage } from '@/components/general/cards/BackgroundCard';
+import { getBloodlineImageName } from '@/lib/bloodlineImageUtils';
+import CardStyle from '@/components/ui/CardStyle';
+import CrossfadeBackground from '@/components/ui/CrossfadeBackground';
+import { SubRace, AbilityScores, AbilityMethod, DEFAULT_ABILITY_SCORES, SpellSelectionPhase } from '@/types/characterForge';
+import { parseAbilityBonusString } from '@/utils/characterForgeUtils';
+import {
+  bloodlineToLineageImageMap,
+  bloodlineToClassImageInfo,
+  getClassImagePath,
+  useClassesData,
+  type ClassInfo,
+} from '@/services/characterForgeService';
+import { getGenderBaseImage } from '@/lib/imageUtils';
+import { BackgroundInfo } from '@/hooks/useBackgroundSelection';
 
 export default function CharacterForgePage() {
   const { selectedGame } = useGame();
   const { isMobile, hasMounted } = useDeviceType();
+  const { windowWidth } = useWindowWidth();
+  
+  // Progress persistence hook
+  const { progress, isLoaded: progressLoaded, updateProgress, updateMultiple, resetProgress } = useCharacterForgeProgress();
+  
+  // Responsive scale for drag preview - 20% smaller for 1080p screens
+  const is1080p = windowWidth < 2000;
+  const dragPreviewScale = is1080p ? 0.42 : 0.53;
   
   // Fetch races data (includes all races, even hidden ones for lookup)
   const { races: allRaces, loading } = useRacesData({ selectedGame });
+  
+  // Fetch classes data from API
+  const { classes, classData, totalClasses, isLoading: classesLoading } = useClassesData();
   
   // Filter out hidden linked races for the carousel display
   const races = useMemo(() => 
@@ -198,65 +87,187 @@ export default function CharacterForgePage() {
   // Track if any card is being right-click zoomed (disables carousel)
   const [isRightClickZooming, setIsRightClickZooming] = useState(false);
   
-  // Class carousel state with drag support
-  const [classPosition, setClassPosition] = useState(0);
-  const [isClassDragging, setIsClassDragging] = useState(false);
-  const [isClassSpinning, setIsClassSpinning] = useState(false);
-  const classLastX = useRef(0);
-  const classLastTime = useRef(0);
-  const classVelocityRef = useRef(0);
-  const classAnimationRef = useRef<number | null>(null);
-  const classHasDragged = useRef(false);
-  const classStartX = useRef(0);
+  // Track if class card is being right-click zoomed (disables class carousel)
+  const [isClassCardZooming, setIsClassCardZooming] = useState(false);
   
-  const classes = [
-    { name: 'Barbarian', description: 'A fierce warrior who can enter a battle rage' },
-    { name: 'Bard', description: 'An inspiring magician whose music creates magic' },
-    { name: 'Cleric', description: 'A priestly champion who wields divine magic' },
-    { name: 'Druid', description: 'A priest of the Old Faith, wielding nature\'s power' },
-    { name: 'Fighter', description: 'A master of martial combat, skilled with weapons' },
-    { name: 'Monk', description: 'A master of martial arts, harnessing body\'s power' },
-    { name: 'Paladin', description: 'A holy warrior bound to a sacred oath' },
-    { name: 'Ranger', description: 'A warrior who combats threats on civilization\'s edge' },
-    { name: 'Rogue', description: 'A scoundrel who uses stealth and trickery' },
-    { name: 'Sorcerer', description: 'A spellcaster who draws on inherent magic' },
-    { name: 'Warlock', description: 'A wielder of magic derived from a bargain' },
-    { name: 'Wizard', description: 'A scholarly magic-user of arcane power' }
-  ];
-  // Responsive card dimensions for class selection - scales from 1080p to 4K
-  // Base: 252px width at 1080p (1920px) = 13.12vw (doubled from original 126px)
-  const getClassCardWidth = () => {
-    if (typeof window === 'undefined') return 252;
-    const vw = window.innerWidth;
-    // clamp(252, 13.12vw, 468) - min 252px, preferred 13.12vw, max 468px
-    return Math.min(Math.max(252, vw * 0.1312), 468);
-  };
-  const getClassCardGap = () => {
-    if (typeof window === 'undefined') return 10;
-    const vw = window.innerWidth;
-    // clamp(10, 0.75vw, 28) - scales gap proportionally (doubled)
-    return Math.min(Math.max(10, vw * 0.0075), 28);
-  };
-  const [cardWidth, setCardWidth] = useState(() => getClassCardWidth());
-  const [cardGap, setCardGap] = useState(() => getClassCardGap());
-  const totalClassWidth = cardWidth + cardGap;
-  const totalClasses = classes.length;
+  // Class carousel hook - pass initial values from saved progress
+  const {
+    classPosition,
+    isClassDragging,
+    isClassSpinning,
+    classConfirmed,
+    isGoingBackToClass,
+    activeClassIndex,
+    classHasDragged,
+    setClassPosition,
+    setClassConfirmed,
+    handleClassPrev,
+    handleClassNext,
+    handleClassMouseDown,
+    handleClassMouseMove,
+    handleClassMouseUp,
+    handleClassMouseLeave: handleClassCarouselMouseLeave,
+    handleClassWheel,
+    handleBackToClass,
+    onBackToClassComplete,
+  } = useClassCarousel({ 
+    disabled: isClassCardZooming, 
+    totalClasses,
+    initialClassPosition: progress.classPosition,
+    initialClassConfirmed: progress.classConfirmed,
+  });
   
+  // Get active class from carousel
+  const activeClass = classes[activeClassIndex] || { name: '', description: '' };
+  const activeClassData = classData[activeClass.name] || { 
+    description: '', hitDie: '', primaryAbility: '', savingThrows: '', 
+    cantripsKnown: 0, spellsKnown: 0, subclasses: [] 
+  };
+  
+  // Cantrip selection hook
+  const {
+    availableCantrips,
+    slottedCantrips,
+    draggedCantrip,
+    dragPosition,
+    cantripCardScale,
+    cantripDragOffset,
+    isCantripDragging,
+    cantripViewMode,
+    cantripCardContainerRef,
+    cantripCardContainerEl,
+    cantripCardsWrapperRef,
+    setSlottedCantrips,
+    setDraggedCantrip,
+    setDragPosition,
+    setCantripDragOffset,
+    setCantripViewMode,
+    handleCantripDragStart,
+    handleCantripDragMove,
+    handleCantripDragEnd,
+  } = useCantripSelection({ 
+    activeClassName: activeClass?.name,
+    initialSlottedCantrips: progress.slottedCantrips,
+  });
+  
+  // Spell selection hook
+  const {
+    availableSpells,
+    slottedSpells,
+    spellSelectionPhase,
+    spellDragOffset,
+    isSpellDragging,
+    spellCardsWrapperRef,
+    setSlottedSpells,
+    setSpellSelectionPhase,
+    setSpellDragOffset,
+    handleSpellDragStart,
+    handleSpellDragMove,
+    handleSpellDragEnd,
+    resetSpellSelection,
+  } = useSpellSelection({
+    initialPhase: progress.spellSelectionPhase,
+    initialSlottedSpells: progress.slottedSpells,
+    activeClassName: activeClass?.name,
+  });
+
+  // Phase transition animation state
+  const [isPhaseTransitioning, setIsPhaseTransitioning] = useState(false);
+  const [phaseTransitionDirection, setPhaseTransitionDirection] = useState<'forward' | 'backward'>('forward');
+  const [showCurrentPhase, setShowCurrentPhase] = useState(true);
+  const [pendingPhase, setPendingPhase] = useState<SpellSelectionPhase | null>(null);
+  const [exitingPhase, setExitingPhase] = useState<SpellSelectionPhase | null>(null);
+
+  // Handle animated phase transition
+  const handlePhaseTransition = useCallback((targetPhase: SpellSelectionPhase, direction: 'forward' | 'backward') => {
+    setIsPhaseTransitioning(true);
+    setPhaseTransitionDirection(direction);
+    setExitingPhase(spellSelectionPhase); // Track the current phase as exiting
+    setShowCurrentPhase(false);
+    setPendingPhase(targetPhase);
+    
+    // After exit animation, switch phase and show new content
+    setTimeout(() => {
+      setSpellSelectionPhase(targetPhase);
+      setTimeout(() => {
+        setShowCurrentPhase(true);
+        setIsPhaseTransitioning(false);
+        setPendingPhase(null);
+        setExitingPhase(null);
+      }, 30);
+    }, 200);
+  }, [setSpellSelectionPhase, spellSelectionPhase]);
+  
+  // Background selection hook
+  const {
+    backgrounds,
+    backgroundPosition,
+    selectedBackground,
+    isBackgroundDragging,
+    activeBackgroundIndex,
+    activeBackground,
+    setBackgroundPosition,
+    setSelectedBackground,
+    handleBackgroundDragStart,
+    handleBackgroundDragMove,
+    handleBackgroundDragEnd,
+    handleBackgroundPrev,
+    handleBackgroundNext,
+    resetBackgroundSelection,
+  } = useBackgroundSelection({
+    initialPosition: progress.backgroundPosition,
+    initialSelectedBackground: progress.selectedBackground,
+  });
+
+  // Skills selection state
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(progress.selectedSkills);
+
+  // Character name and age state
+  const [characterName, setCharacterName] = useState<string>('');
+  const [characterAge, setCharacterAge] = useState<string>('');
+
+  // Apply selectedSkills when progress loads
+  useEffect(() => {
+    if (progress.selectedSkills.length > 0) {
+      setSelectedSkills(progress.selectedSkills);
+    }
+  }, [progress.selectedSkills]);
+
+  // Ability scores state
+  const [abilityMethod, setAbilityMethod] = useState<AbilityMethod | null>(progress.abilityMethod);
+  const [abilityScores, setAbilityScores] = useState<AbilityScores>(progress.abilityScores);
+  const [rolledScores, setRolledScores] = useState<number[]>(progress.rolledScores);
+  const [lineageBonuses, setLineageBonuses] = useState<Partial<AbilityScores>>(progress.lineageBonuses || {});
+
+  // Apply ability scores when progress loads
+  useEffect(() => {
+    setAbilityMethod(progress.abilityMethod);
+    setAbilityScores(progress.abilityScores);
+    setRolledScores(progress.rolledScores);
+    setLineageBonuses(progress.lineageBonuses || {});
+  }, [progress.abilityMethod, progress.abilityScores, progress.rolledScores, progress.lineageBonuses]);
+
+  // State restoration flag to prevent saving during initial render
+  const [isRestoring, setIsRestoring] = useState(true);
+
+  // Mark restoration complete after initial render and progress is loaded
+  useEffect(() => {
+    if (!progressLoaded) return;
+    
+    // Small delay to let state settle from hook initializations
+    const timer = setTimeout(() => {
+      setIsRestoring(false);
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, [progressLoaded]);
+
   // Gender card tilt effect states
   const maleCardRef = useRef<HTMLDivElement>(null);
   const femaleCardRef = useRef<HTMLDivElement>(null);
   const [maleTilt, setMaleTilt] = useState({ x: 0, y: 0 });
   const [femaleTilt, setFemaleTilt] = useState({ x: 0, y: 0 });
   
-  // Update class card dimensions on resize
-  useEffect(() => {
-    const handleResize = () => {
-      setCardWidth(getClassCardWidth());
-      setCardGap(getClassCardGap());
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
   const [isMaleHovered, setIsMaleHovered] = useState(false);
   const [isFemaleHovered, setIsFemaleHovered] = useState(false);
   const maleTiltTargetRef = useRef({ x: 0, y: 0 });
@@ -348,142 +359,25 @@ export default function CharacterForgePage() {
     }
   }, [animateFemaleTilt]);
   
-  
-  // Reset position to keep it in a reasonable range for infinite cycling
-  const normalizeClassPosition = useCallback((pos: number) => {
-    // Keep position within 0 to totalClasses range for seamless looping
-    if (pos < 0) {
-      return pos + totalClasses;
-    } else if (pos >= totalClasses * 4) {
-      return pos - totalClasses;
-    }
-    return pos;
-  }, [totalClasses]);
-  
-  // Animate to target position smoothly
-  const animateClassToPosition = useCallback((targetPos: number) => {
-    const animate = () => {
-      setClassPosition(prev => {
-        const diff = targetPos - prev;
-        if (Math.abs(diff) < 0.01) {
-          setIsClassSpinning(false);
-          // Normalize after animation completes
-          const normalized = normalizeClassPosition(targetPos);
-          if (normalized !== targetPos) {
-            return normalized;
-          }
-          return targetPos;
-        }
-        classAnimationRef.current = requestAnimationFrame(animate);
-        return prev + diff * 0.12;
-      });
+  // Compute initial state for race selection from localStorage (only once)
+  const raceSelectionInitialState = useMemo(() => {
+    if (!progressLoaded) return undefined;
+    
+    // Determine which screen to show based on saved section
+    const section = progress.currentSection;
+    const showGender = section === 'gender';
+    const showClass = section === 'class' || section === 'cantrips' || section === 'spells' || section === 'background' || section === 'skills';
+    
+    return {
+      selectedRace: progress.selectedRace,
+      confirmedSubrace: progress.confirmedSubrace,
+      viewMode: progress.viewMode,
+      selectedGender: progress.selectedGender,
+      showGenderSelection: showGender,
+      showClassSelection: showClass,
     };
-    classAnimationRef.current = requestAnimationFrame(animate);
-  }, [normalizeClassPosition]);
-  
-  // Spin with momentum
-  const startClassSpin = useCallback((initialVelocity: number) => {
-    setIsClassSpinning(true);
-    let vel = initialVelocity;
-    
-    const spin = () => {
-      vel *= 0.97;
-      setClassPosition(prev => {
-        let newPos = prev + vel * 0.008;
-        // Keep in valid range during spin
-        if (newPos < 0) newPos += totalClasses;
-        if (newPos >= totalClasses * 4) newPos -= totalClasses;
-        return newPos;
-      });
-      
-      if (Math.abs(vel) < 0.8) {
-        setClassPosition(prev => {
-          const target = Math.round(prev);
-          animateClassToPosition(target);
-          return prev;
-        });
-        return;
-      }
-      
-      classAnimationRef.current = requestAnimationFrame(spin);
-    };
-    
-    classAnimationRef.current = requestAnimationFrame(spin);
-  }, [animateClassToPosition, totalClasses]);
-  
-  const handleClassPrev = () => {
-    if (isClassSpinning) return;
-    setClassPosition(prev => prev - 1);
-  };
-  
-  const handleClassNext = () => {
-    if (isClassSpinning) return;
-    setClassPosition(prev => prev + 1);
-  };
-  
-  const handleClassMouseDown = useCallback((e: React.MouseEvent) => {
-    if (classAnimationRef.current) {
-      cancelAnimationFrame(classAnimationRef.current);
-    }
-    setIsClassDragging(true);
-    setIsClassSpinning(false);
-    classLastX.current = e.clientX;
-    classStartX.current = e.clientX;
-    classLastTime.current = Date.now();
-    classVelocityRef.current = 0;
-    classHasDragged.current = false;
-  }, []);
-  
-  const handleClassMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isClassDragging) return;
-    
-    const currentTime = Date.now();
-    const deltaTime = Math.max(currentTime - classLastTime.current, 1);
-    const deltaX = e.clientX - classLastX.current;
-    const totalDelta = Math.abs(e.clientX - classStartX.current);
-    
-    if (totalDelta > 5) {
-      classHasDragged.current = true;
-    }
-    
-    classVelocityRef.current = classVelocityRef.current * 0.5 + (deltaX / deltaTime) * 30 * 0.5;
-    setClassPosition(prev => {
-      let newPos = prev - deltaX / totalClassWidth;
-      // Keep in valid range during drag
-      if (newPos < 0) newPos += totalClasses;
-      if (newPos >= totalClasses * 4) newPos -= totalClasses;
-      return newPos;
-    });
-    
-    classLastX.current = e.clientX;
-    classLastTime.current = currentTime;
-  }, [isClassDragging, totalClassWidth, totalClasses]);
-  
-  const handleClassMouseUp = useCallback(() => {
-    if (!isClassDragging) return;
-    setIsClassDragging(false);
-    
-    if (Math.abs(classVelocityRef.current) > 3) {
-      startClassSpin(-classVelocityRef.current);
-    } else if (classHasDragged.current) {
-      setIsClassSpinning(true);
-      setClassPosition(prev => {
-        const target = Math.round(prev);
-        animateClassToPosition(target);
-        return prev;
-      });
-    }
-    
-    setTimeout(() => {
-      classHasDragged.current = false;
-    }, 50);
-  }, [isClassDragging, startClassSpin, animateClassToPosition]);
-  
-  const handleClassMouseLeave = useCallback(() => {
-    if (isClassDragging) {
-      handleClassMouseUp();
-    }
-  }, [isClassDragging, handleClassMouseUp]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progressLoaded, progress.currentSection, progress.selectedRace, progress.confirmedSubrace, progress.viewMode, progress.selectedGender]);
   
   // Race selection state
   const {
@@ -508,24 +402,89 @@ export default function CharacterForgePage() {
     handleBack: handleBackRace,
     handleBackToRaceSelection,
     handleBackToGenderSelection
-  } = useRaceSelection({ races: allRaces }); // Use allRaces for selection logic
+  } = useRaceSelection({ races: allRaces, initialState: raceSelectionInitialState }); // Use allRaces for selection logic
 
   // Selected size state for races that can choose (2024 rules)
   const [selectedSize, setSelectedSize] = useState<'Small' | 'Medium'>('Medium');
 
+  // Save progress when key state changes (only after restoration is complete)
+  useEffect(() => {
+    if (isRestoring || !progressLoaded) return;
+    
+    // Determine current section
+    let currentSection: typeof progress.currentSection = 'race';
+    if (showClassSelection) {
+      if (classConfirmed) {
+        currentSection = spellSelectionPhase;
+      } else {
+        currentSection = 'class';
+      }
+    } else if (showGenderSelection) {
+      currentSection = 'gender';
+    } else if (selectionAnimating) {
+      currentSection = 'subrace';
+    }
+    
+    updateMultiple({
+      selectedRace,
+      confirmedSubrace: confirmedSubrace?.name || null,
+      viewMode,
+      selectedGender,
+      selectedSize,
+      classPosition,
+      classConfirmed,
+      spellSelectionPhase,
+      slottedCantrips,
+      slottedSpells,
+      selectedBackground,
+      backgroundPosition,
+      selectedSkills,
+      abilityMethod,
+      abilityScores,
+      rolledScores,
+      lineageBonuses,
+      currentSection,
+    });
+  }, [
+    isRestoring,
+    progressLoaded,
+    selectedRace,
+    confirmedSubrace,
+    viewMode,
+    selectedGender,
+    selectedSize,
+    classPosition,
+    classConfirmed,
+    spellSelectionPhase,
+    slottedCantrips,
+    slottedSpells,
+    selectedBackground,
+    backgroundPosition,
+    selectedSkills,
+    abilityMethod,
+    abilityScores,
+    rolledScores,
+    lineageBonuses,
+    showClassSelection,
+    showGenderSelection,
+    selectionAnimating,
+    updateMultiple,
+    progress.currentSection,
+  ]);
+
   // Lineage info modal state
   const [showLineageInfoModal, setShowLineageInfoModal] = useState(false);
 
-  // Show lineage info modal when entering lineage mode (if not dismissed)
+  // Show lineage info modal when entering lineage mode (if not dismissed for this race)
   useEffect(() => {
-    if (viewMode === 'lineage' && shouldShowLineageInfoModal()) {
+    if (viewMode === 'lineage' && selectedRaceObject?.name && shouldShowLineageInfoModal(selectedRaceObject.name)) {
       // Small delay so the view transition happens first
       const timer = setTimeout(() => {
         setShowLineageInfoModal(true);
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [viewMode]);
+  }, [viewMode, selectedRaceObject?.name]);
 
   // Filter subraces - remove non-CC bloodlines (Baalzebul, Zariel) in bloodline mode
   // They are allowed in lineage mode
@@ -543,6 +502,13 @@ export default function CharacterForgePage() {
     
     return selectedRaceObject.subraces;
   }, [selectedRaceObject?.subraces, viewMode]);
+
+  // Compute racial ability bonuses from race/subrace data
+  const raceBonuses = useMemo(() => {
+    // Get the abilityBonus string - prefer subrace, fallback to race
+    const abilityBonusString = confirmedSubrace?.abilityBonus || selectedRaceObject?.abilityBonus;
+    return parseAbilityBonusString(abilityBonusString) as Partial<AbilityScores>;
+  }, [confirmedSubrace?.abilityBonus, selectedRaceObject?.abilityBonus]);
 
   // Carousel state
   const {
@@ -598,6 +564,150 @@ export default function CharacterForgePage() {
     totalSubraces: filteredSubraces.length
   });
 
+  // Image preloader for carousel - uses global persistent cache
+  const { preloadImages, isPreloaded } = useImagePreloader();
+  
+  // Preload ALL race images on initial page load (global cache prevents re-loading)
+  useEffect(() => {
+    if (races.length === 0) return;
+    
+    // Check if first race image is already cached - if so, all race images are cached
+    const firstRaceImage = getRaceLayerImage(races[0].name, 0);
+    if (isPreloaded(firstRaceImage)) return;
+    
+    // Collect ALL image URLs for every race
+    const urlsToPreload: string[] = [];
+    races.forEach(race => {
+      const raceName = race.name;
+      // Preload all 4 layers (layer0 through layer3)
+      for (let layerNum = 0; layerNum <= 3; layerNum++) {
+        urlsToPreload.push(getRaceLayerImage(raceName, layerNum));
+      }
+      // Also preload the background image
+      urlsToPreload.push(getRaceBackgroundImage(race));
+      
+      // If race has a linked race, preload those images too
+      if (race.linkedRace) {
+        for (let layerNum = 0; layerNum <= 3; layerNum++) {
+          urlsToPreload.push(getRaceLayerImage(race.linkedRace, layerNum));
+        }
+      }
+    });
+    
+    // Preload all images immediately on page load (cache will skip already-loaded images)
+    preloadImages(urlsToPreload);
+  }, [races, preloadImages, isPreloaded]);
+
+  // Preload ALL class images when class selection becomes active (global cache prevents re-loading)
+  useEffect(() => {
+    if (!showClassSelection || classes.length === 0) return;
+    
+    // Check if first class image is already cached - if so, skip preloading
+    const firstClassImage = getClassImagePath(classes[0].name, selectedGender, confirmedSubrace);
+    if (isPreloaded(firstClassImage)) return;
+    
+    // Collect ALL image URLs for every class
+    const urlsToPreload: string[] = [];
+    classes.forEach(classInfo => {
+      // Preload class image with current gender and subrace
+      urlsToPreload.push(getClassImagePath(classInfo.name, selectedGender, confirmedSubrace));
+      
+      // Also preload generic class image as fallback
+      urlsToPreload.push(`/images/classes/${classInfo.name.toLowerCase()}-pfp.png`);
+    });
+    
+    // Preload all class images immediately (cache will skip already-loaded images)
+    preloadImages(urlsToPreload);
+  }, [showClassSelection, classes, selectedGender, confirmedSubrace, preloadImages, isPreloaded]);
+
+  // Preload bloodline images when a race is selected
+  useEffect(() => {
+    if (!selectedRaceObject?.subraces || selectedRaceObject.subraces.length === 0) return;
+    
+    const urlsToPreload: string[] = [];
+    const raceName = selectedRaceObject.name.toLowerCase().replace(/\s+/g, '-');
+    
+    // Preload all bloodline images for the selected race
+    selectedRaceObject.subraces.forEach(subrace => {
+      const bloodlineImageName = getBloodlineImageName(subrace);
+      // Preload all 4 layers for each bloodline
+      for (let layerNum = 0; layerNum <= 3; layerNum++) {
+        urlsToPreload.push(`/images/characters/${raceName}/bloodline/${bloodlineImageName}-race-layer${layerNum}-pfp.png`);
+      }
+    });
+    
+    preloadImages(urlsToPreload);
+  }, [selectedRaceObject, preloadImages]);
+
+  // Preload gender images when entering gender selection
+  useEffect(() => {
+    if (!showGenderSelection || !confirmedSubrace || !selectedRaceObject) return;
+    
+    const urlsToPreload = [
+      getGenderBaseImage(selectedRaceObject.name, confirmedSubrace.name, 'male'),
+      getGenderBaseImage(selectedRaceObject.name, confirmedSubrace.name, 'female'),
+    ];
+    
+    preloadImages(urlsToPreload);
+  }, [showGenderSelection, confirmedSubrace, selectedRaceObject, preloadImages]);
+
+  // Preload cantrip images when class is confirmed (cantrip selection is next)
+  useEffect(() => {
+    if (!classConfirmed || availableCantrips.length === 0) return;
+    
+    // Check if cantrip images already cached
+    const firstCantripImage = getCantripLayerImage(availableCantrips[0].name, 0);
+    if (isPreloaded(firstCantripImage)) return;
+    
+    // Preload all cantrip images
+    const urlsToPreload: string[] = [];
+    availableCantrips.forEach(cantrip => {
+      // Preload all 4 layers for each cantrip
+      for (let layerNum = 0; layerNum <= 3; layerNum++) {
+        urlsToPreload.push(getCantripLayerImage(cantrip.name, layerNum));
+      }
+    });
+    
+    preloadImages(urlsToPreload);
+  }, [classConfirmed, availableCantrips, preloadImages, isPreloaded]);
+
+  // Preload spell images when entering spell selection phase
+  useEffect(() => {
+    if (spellSelectionPhase !== 'spells' || availableSpells.length === 0) return;
+    
+    // Check if spell images already cached
+    const firstSpellImage = getSpellLayerImage(availableSpells[0].name, 0);
+    if (isPreloaded(firstSpellImage)) return;
+    
+    // Preload all spell images
+    const urlsToPreload: string[] = [];
+    availableSpells.forEach(spell => {
+      // Preload all 4 layers for each spell
+      for (let layerNum = 0; layerNum <= 3; layerNum++) {
+        urlsToPreload.push(getSpellLayerImage(spell.name, layerNum));
+      }
+    });
+    
+    preloadImages(urlsToPreload);
+  }, [spellSelectionPhase, availableSpells, preloadImages, isPreloaded]);
+
+  // Preload background card images when entering background selection phase
+  useEffect(() => {
+    if (spellSelectionPhase !== 'background' || backgrounds.length === 0) return;
+    
+    // Check if background images already cached
+    const firstBackgroundImage = getBackgroundBaseImage(backgrounds[0].name);
+    if (isPreloaded(firstBackgroundImage)) return;
+    
+    // Preload all background card images
+    const urlsToPreload: string[] = [];
+    backgrounds.forEach(bg => {
+      urlsToPreload.push(getBackgroundBaseImage(bg.name));
+    });
+    
+    preloadImages(urlsToPreload);
+  }, [spellSelectionPhase, backgrounds, preloadImages, isPreloaded]);
+
   // Combined back handler
   const handleBack = () => {
     handleBackRace();
@@ -627,7 +737,12 @@ export default function CharacterForgePage() {
       return '/images/backgrounds/class-bg.png';
     }
     
-    if (!activeRace) return '/images/backgrounds/character-forge-bg.png';
+    // If races haven't loaded yet, use the first race background as default (dragonborn)
+    // This prevents showing a generic fallback during initial load
+    if (!activeRace) {
+      // Use a sensible default that matches what will be shown first
+      return '/images/backgrounds/dragonborn-bg.png';
+    }
     
     const isShowingLinked = linkedRaceToggles[activeIndex];
     if (isShowingLinked && activeRace.linkedRace) {
@@ -654,8 +769,8 @@ export default function CharacterForgePage() {
     : null;
   const displayedMobileRace = showingLinkedOnMobile && mobileLinkedRace ? mobileLinkedRace : currentMobileRace;
 
-  // Show loading state until hydration is complete to prevent hydration mismatch
-  if (!hasMounted) {
+  // Show loading state until hydration and progress loading are complete
+  if (!hasMounted || !progressLoaded) {
     return (
       <div 
         style={{ 
@@ -665,13 +780,11 @@ export default function CharacterForgePage() {
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: '#0a0a0a',
-          backgroundImage: `url(${backgroundImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
+          position: 'relative',
         }}
       >
-        <p style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Loading...</p>
+        <CrossfadeBackground src={backgroundImage} transitionDuration={1200} />
+        <p style={{ color: 'rgba(255, 255, 255, 0.6)', position: 'relative', zIndex: 1 }}>Loading...</p>
       </div>
     );
   }
@@ -689,14 +802,11 @@ export default function CharacterForgePage() {
           position: 'fixed',
           top: 0,
           left: 0,
-          backgroundImage: `url(${backgroundImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
           touchAction: 'none',
           overscrollBehavior: 'none'
         }}
       >
+        <CrossfadeBackground src={backgroundImage} transitionDuration={1200} />
         {/* Mobile Header */}
         <div 
           style={{
@@ -780,14 +890,10 @@ export default function CharacterForgePage() {
         display: 'flex', 
         height: '100vh',
         overflow: 'clip',
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed',
-        transition: 'background-image 1.2s ease-in-out'
+        position: 'relative',
       }}
     >
+      <CrossfadeBackground src={backgroundImage} transitionDuration={1200} />
       <Sidebar />
       <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative' }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
@@ -824,25 +930,24 @@ export default function CharacterForgePage() {
                 color: 'rgba(255, 255, 255, 0.6)'
               }}>
                 {showClassSelection ? (
-                  'Choose your Class'
+                  classConfirmed ? (
+                    spellSelectionPhase === 'cantrips' 
+                      ? `Choose Cantrips (${slottedCantrips.filter(c => c !== null).length}/${activeClassData?.cantripsKnown || 0})`
+                      : spellSelectionPhase === 'spells'
+                        ? `Choose Spells (${slottedSpells.filter(s => s !== null).length}/${activeClassData?.spellsKnown || 0})`
+                        : spellSelectionPhase === 'background'
+                          ? 'Choose your Background'
+                          : spellSelectionPhase === 'abilities'
+                            ? 'Roll your Ability Score Points'
+                            : spellSelectionPhase === 'skills'
+                              ? 'Choose your Skills'
+                              : 'Confirm your Character'
+                  ) : <span style={{ color: '#3b82f6' }}>Choose your Class</span>
                 ) : showGenderSelection ? (
                   'Choose your Gender'
                 ) : selectionAnimating ? (
                   <>
                     Choose your{' '}
-                    <span
-                      onClick={() => setViewMode('bloodline')}
-                      style={{
-                        color: viewMode === 'bloodline' ? '#ff6b35' : 'rgba(255, 255, 255, 0.6)',
-                        cursor: 'pointer',
-                        textDecoration: viewMode === 'bloodline' ? 'none' : 'underline',
-                        fontWeight: viewMode === 'bloodline' ? '600' : '400',
-                        transition: 'all 0.3s ease'
-                      }}
-                    >
-                      Bloodline
-                    </span>
-                    {' '}or{' '}
                     <span
                       onClick={() => setViewMode('lineage')}
                       style={{
@@ -854,6 +959,19 @@ export default function CharacterForgePage() {
                       }}
                     >
                       Lineage
+                    </span>
+                    {' '}or{' '}
+                    <span
+                      onClick={() => setViewMode('bloodline')}
+                      style={{
+                        color: viewMode === 'bloodline' ? '#ff6b35' : 'rgba(255, 255, 255, 0.6)',
+                        cursor: 'pointer',
+                        textDecoration: viewMode === 'bloodline' ? 'none' : 'underline',
+                        fontWeight: viewMode === 'bloodline' ? '600' : '400',
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      Bloodline
                     </span>
                   </>
                 ) : 'Choose your Race'}
@@ -1131,815 +1249,327 @@ export default function CharacterForgePage() {
                     }}
                   >
                     {/* Male Card */}
-                    <div
+                    <GenderCard
                       ref={maleCardRef}
-                      onClick={() => genderTransitionPhase === 'idle' && handleSelectGender('male')}
-                      onMouseMove={genderTransitionPhase === 'idle' ? handleMaleMouseMove : undefined}
-                      onMouseLeave={(e) => {
-                        if (genderTransitionPhase !== 'idle') return;
+                      gender="male"
+                      race={selectedRaceObject!}
+                      subrace={confirmedSubrace}
+                      isHovered={isMaleHovered}
+                      tilt={maleTilt}
+                      transitionPhase={genderTransitionPhase}
+                      pendingGender={pendingGender}
+                      viewMode={viewMode}
+                      onClick={() => handleSelectGender('male')}
+                      onMouseMove={handleMaleMouseMove}
+                      onMouseEnter={() => setIsMaleHovered(true)}
+                      onMouseLeave={() => {
                         setIsMaleHovered(false);
-                        e.currentTarget.style.borderColor = 'rgba(100, 149, 237, 0.2)';
-                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
                         handleMaleMouseLeave();
                       }}
-                      onMouseEnter={(e) => {
-                        if (genderTransitionPhase !== 'idle') return;
-                        setIsMaleHovered(true);
-                        e.currentTarget.style.borderColor = '#6495ED';
-                        e.currentTarget.style.boxShadow = '0 0 30px rgba(100, 149, 237, 0.4), 0 15px 40px rgba(0,0,0,0.7)';
-                      }}
-                      style={{
-                        position: 'relative',
-                        width: 'clamp(364px, 20.31vw, 546px)',
-                        height: 'clamp(632px, 35.2vw, 946px)',
-                        backgroundColor: 'rgb(20, 20, 25)',
-                        borderRadius: 'clamp(10px, 0.625vw, 16px)',
-                        border: isMaleHovered ? '3px solid #6495ED' : '2px solid rgba(100, 149, 237, 0.2)',
-                        boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-                        cursor: genderTransitionPhase === 'idle' ? 'pointer' : 'default',
-                        display: (genderTransitionPhase === 'centerPulse' || genderTransitionPhase === 'fadeOut') && pendingGender === 'female' ? 'none' : 'block',
-                        overflow: 'hidden',
-                        transition: genderTransitionPhase === 'idle' ? 'border-color 0.3s ease, box-shadow 0.3s ease' : 'border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease',
-                        transform: genderTransitionPhase === 'idle' 
-                          ? `perspective(1000px) rotateX(${maleTilt.x}deg) rotateY(${maleTilt.y}deg)`
-                          : undefined,
-                        transformStyle: 'preserve-3d',
-                        // Animation based on phase
-                        ...(genderTransitionPhase === 'fadeOther' && pendingGender === 'female' ? {
-                          animation: 'genderCardFadeOut 0.5s ease-out forwards',
-                          pointerEvents: 'none' as const
-                        } : {}),
-                        ...(genderTransitionPhase === 'fadeOther' && pendingGender === 'male' ? {
-                          animation: 'genderCardSlideToRight 0.5s ease-out forwards'
-                        } : {}),
-                        ...(genderTransitionPhase === 'centerPulse' && pendingGender === 'male' ? {
-                          transform: 'translateX(200px)',
-                          animation: 'genderCardSpectralPulse 1.2s ease-in-out infinite'
-                        } : {}),
-                        ...(genderTransitionPhase === 'fadeOut' && pendingGender === 'male' ? {
-                          transform: 'translateX(200px)',
-                          animation: 'genderCardFinalFadeOut 0.6s ease-out forwards'
-                        } : {})
-                      }}
-                    >
-                      {/* Full Card Image */}
-                      <div style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        overflow: 'hidden',
-                      }}>
-                        {/* Tilt-based light reflection on image */}
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background: `radial-gradient(ellipse at ${50 - (maleTilt.y * 2)}% ${50 - (maleTilt.x * 2)}%, rgba(255, 255, 255, 0.06) 0%, transparent 50%)`,
-                          pointerEvents: 'none',
-                          zIndex: 3,
-                          opacity: isMaleHovered ? 1 : 0,
-                          transition: 'opacity 0.4s ease-out',
-                        }} />
-                        <img 
-                          src={`/images/sex/male-${getGenderImageName(confirmedSubrace)}-pfp.png`}
-                          alt="Male"
-                          draggable={false}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            objectPosition: 'center 20%',
-                            pointerEvents: 'none',
-                            userSelect: 'none',
-                          }}
-                        />
-                      </div>
-
-                      {/* Top Title Box */}
-                      <div style={{
-                        position: 'absolute',
-                        top: 'clamp(10px, 0.625vw, 16px)',
-                        left: 'clamp(10px, 0.625vw, 16px)',
-                        right: 'clamp(10px, 0.625vw, 16px)',
-                        padding: 'clamp(8px, 0.52vw, 14px) clamp(12px, 0.83vw, 22px)',
-                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                        borderRadius: 'clamp(6px, 0.42vw, 10px)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        zIndex: 3,
-                        overflow: 'hidden',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}>
-                        {/* Tilt-based light reflection overlay */}
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background: isMaleHovered ? `radial-gradient(ellipse at ${50 - (maleTilt.y * 2)}% ${50 - (maleTilt.x * 2)}%, rgba(255, 255, 255, 0.15) 0%, transparent 60%)` : 'transparent',
-                          opacity: isMaleHovered ? 1 : 0,
-                          transition: 'opacity 0.4s ease-out',
-                          pointerEvents: 'none',
-                        }} />
-                        <h3 style={{ 
-                          color: '#fff', 
-                          fontSize: 'clamp(14px, 0.9375vw, 24px)', 
-                          fontWeight: 'bold',
-                          textShadow: '0 2px 8px rgba(0,0,0,0.9)',
-                          margin: 0,
-                          flex: 1,
-                          textAlign: 'center',
-                        }}>
-                          Male {selectedRaceObject?.name || 'Character'}
-                        </h3>
-                        <span style={{
-                          color: '#6495ED',
-                          fontSize: 'clamp(16px, 1.1vw, 28px)',
-                          fontWeight: 'bold',
-                          textShadow: '0 0 8px rgba(100, 149, 237, 0.6)',
-                          marginLeft: 'clamp(8px, 0.5vw, 12px)',
-                        }}>
-                          ♂
-                        </span>
-                      </div>
-
-                      {/* Languages - Below Title */}
-                      {selectedRaceObject?.languages && selectedRaceObject.languages.length > 0 && (
-                        <div style={{
-                          position: 'absolute',
-                          top: 'clamp(50px, 3.02vw, 80px)',
-                          left: 'clamp(10px, 0.625vw, 16px)',
-                          zIndex: 3,
-                          display: 'flex',
-                          gap: 'clamp(3px, 0.2vw, 5px)',
-                          flexWrap: 'wrap',
-                        }}>
-                          {selectedRaceObject.languages.map((lang, i) => {
-                            const langLower = lang.toLowerCase();
-                            let langStyle: { color: string; textShadow?: string; border?: string; boxShadow?: string } = { color: 'rgba(255, 255, 255, 0.9)' };
-                            if (langLower === 'common') langStyle = { color: '#ffffff' };
-                            else if (langLower === 'elvish') langStyle = { color: '#ffd700' };
-                            else if (langLower === 'dwarvish') langStyle = { color: '#ff6b35' };
-                            else if (langLower === 'infernal') langStyle = { color: '#dc2626', textShadow: '0 0 8px #dc2626', border: '1px solid #dc2626', boxShadow: '0 0 8px #dc2626, inset 0 0 4px rgba(220, 38, 38, 0.3)' };
-                            else if (langLower === 'abyssal') langStyle = { color: '#a855f7', textShadow: '0 0 8px #a855f7', border: '1px solid #a855f7', boxShadow: '0 0 8px #a855f7, inset 0 0 4px rgba(168, 85, 247, 0.3)' };
-                            else if (langLower === 'draconic') langStyle = { color: '#dc2626', border: '1px solid #dc2626', boxShadow: '0 0 8px #dc2626' };
-                            else if (langLower === 'celestial') langStyle = { color: '#c0c0c0', textShadow: '0 0 8px #c0c0c0', border: '1px solid #c0c0c0', boxShadow: '0 0 8px #c0c0c0, inset 0 0 4px rgba(192, 192, 192, 0.3)' };
-                            else if (langLower === 'giant') langStyle = { color: '#ffffff', textShadow: '0 0 8px #ffffff', border: '1px solid #ffffff', boxShadow: '0 0 8px #ffffff, inset 0 0 4px rgba(255, 255, 255, 0.3)' };
-                            else if (langLower === 'gnomish') langStyle = { color: '#7dd3fc' };
-                            else if (langLower === 'halfling') langStyle = { color: '#c4b5fd' };
-                            else if (langLower === 'orc' || langLower === 'orcish') langStyle = { color: '#22c55e' };
-                            
-                            return (
-                              <span
-                                key={i}
-                                style={{
-                                  position: 'relative',
-                                  backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                                  border: langStyle.border || '1px solid rgba(255, 255, 255, 0.2)',
-                                  borderRadius: '3px',
-                                  padding: 'clamp(1px, 0.1vw, 3px) clamp(4px, 0.3vw, 8px)',
-                                  fontSize: 'clamp(7px, 0.42vw, 11px)',
-                                  color: langStyle.color,
-                                  textShadow: langStyle.textShadow || 'none',
-                                  boxShadow: langStyle.boxShadow || 'none',
-                                  overflow: 'hidden',
-                                }}
-                              >
-                                {lang}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Bottom Description Box - Male Card */}
-                      <div style={{
-                        position: 'absolute',
-                        bottom: 'clamp(10px, 0.625vw, 16px)',
-                        left: 'clamp(10px, 0.625vw, 16px)',
-                        right: 'clamp(10px, 0.625vw, 16px)',
-                        height: '30%',
-                        padding: 'clamp(8px, 0.52vw, 14px)',
-                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                        borderRadius: 'clamp(6px, 0.42vw, 10px)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        zIndex: 3,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        overflow: 'hidden',
-                      }}>
-                        {/* Tilt-based light reflection overlay */}
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background: isMaleHovered ? `radial-gradient(ellipse at ${50 - (maleTilt.y * 2)}% ${50 - (maleTilt.x * 2)}%, rgba(255, 255, 255, 0.15) 0%, transparent 60%)` : 'transparent',
-                          opacity: isMaleHovered ? 1 : 0,
-                          transition: 'opacity 0.4s ease-out',
-                          pointerEvents: 'none',
-                        }} />
-                        {/* Traits */}
-                        <div style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: 'clamp(3px, 0.2vw, 5px)',
-                          justifyContent: 'center',
-                          marginBottom: 'clamp(4px, 0.3vw, 8px)',
-                          overflow: 'hidden',
-                          maxHeight: 'clamp(30px, 1.875vw, 50px)',
-                          flexShrink: 0,
-                        }}>
-                          {[...(selectedRaceObject?.traits || []), ...(confirmedSubrace?.traits || [])].map((trait, i) => (
-                            <span 
-                              key={i}
-                              style={{
-                                backgroundColor: 'rgba(255, 107, 53, 0.3)',
-                                border: '1px solid rgba(255, 107, 53, 0.5)',
-                                borderRadius: '3px',
-                                padding: 'clamp(1px, 0.05vw, 2px) clamp(4px, 0.26vw, 7px)',
-                                fontSize: 'clamp(7px, 0.42vw, 11px)',
-                                color: '#ff6b35',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {trait}
-                            </span>
-                          ))}
-                        </div>
-                        
-                        {/* Description - inner box */}
-                        <div style={{
-                          flex: 1,
-                          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                          borderRadius: 'clamp(4px, 0.3vw, 8px)',
-                          padding: 'clamp(6px, 0.42vw, 12px) clamp(8px, 0.52vw, 14px)',
-                          boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.4)',
-                          border: '1px solid rgba(255, 255, 255, 0.08)',
-                          overflow: 'hidden',
-                        }}>
-                          <p style={{ 
-                            color: 'rgba(255, 255, 255, 0.9)', 
-                            fontSize: 'clamp(8px, 0.47vw, 12px)',
-                            lineHeight: '1.4',
-                            textAlign: 'left',
-                            margin: 0,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 4,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}>
-                            {confirmedSubrace?.description || `A ${confirmedSubrace?.name || 'character'} of the ${selectedRaceObject?.name || ''} lineage.`}
-                          </p>
-                        </div>
-
-                        {/* Ability Bonus Row with Size Indicator */}
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          marginTop: 'clamp(4px, 0.3vw, 8px)',
-                          flexShrink: 0,
-                        }}>
-                          {/* Size Indicator - Left */}
-                          <div style={{
-                            display: 'flex',
-                            gap: 'clamp(2px, 0.15vw, 4px)',
-                            alignItems: 'center',
-                          }}>
-                            {(() => {
-                              const sizeStr = selectedRaceObject?.size?.toLowerCase() || '';
-                              const sizes = [
-                                { letter: 'S', color: '#ffd700', match: 'small' },
-                                { letter: 'M', color: '#ff6b35', match: 'medium' },
-                                { letter: 'L', color: '#dc2626', match: 'large' },
-                              ];
-                              return sizes.filter(s => sizeStr.includes(s.match)).map((size) => (
-                                <span key={size.letter} style={{ fontSize: 'clamp(8px, 0.47vw, 12px)', fontWeight: '700', color: size.color, textShadow: `0 0 6px ${size.color}` }}>
-                                  {size.letter}
-                                </span>
-                              ));
-                            })()}
-                          </div>
-                          
-                          {/* Ability Bonus - centered */}
-                          <p style={{ 
-                            color: '#ff6b35', 
-                            fontSize: 'clamp(9px, 0.52vw, 14px)',
-                            fontWeight: '600',
-                            textAlign: 'center',
-                            margin: 0,
-                            flex: 1,
-                          }}>
-                            {confirmedSubrace?.abilityBonus?.replace(/,/g, '  ') || ''}
-                          </p>
-                          
-                          {/* Speed Indicator - Right */}
-                          <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'clamp(1px, 0.1vw, 3px)',
-                          }}>
-                            <span style={{
-                              fontSize: 'clamp(8px, 0.47vw, 12px)',
-                              fontWeight: '700',
-                              color: '#22c55e',
-                              textShadow: '0 0 6px #22c55e',
-                            }}>
-                              {selectedRaceObject?.speed?.replace(/[^0-9]/g, '') || '30'}ft
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    />
 
                     {/* Female Card */}
-                    <div
+                    <GenderCard
                       ref={femaleCardRef}
-                      onClick={() => genderTransitionPhase === 'idle' && handleSelectGender('female')}
-                      onMouseMove={genderTransitionPhase === 'idle' ? handleFemaleMouseMove : undefined}
-                      onMouseLeave={(e) => {
-                        if (genderTransitionPhase !== 'idle') return;
+                      gender="female"
+                      race={selectedRaceObject!}
+                      subrace={confirmedSubrace}
+                      isHovered={isFemaleHovered}
+                      tilt={femaleTilt}
+                      transitionPhase={genderTransitionPhase}
+                      pendingGender={pendingGender}
+                      viewMode={viewMode}
+                      onClick={() => handleSelectGender('female')}
+                      onMouseMove={handleFemaleMouseMove}
+                      onMouseEnter={() => setIsFemaleHovered(true)}
+                      onMouseLeave={() => {
                         setIsFemaleHovered(false);
-                        e.currentTarget.style.borderColor = 'rgba(255, 105, 180, 0.2)';
-                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
                         handleFemaleMouseLeave();
                       }}
-                      onMouseEnter={(e) => {
-                        if (genderTransitionPhase !== 'idle') return;
-                        setIsFemaleHovered(true);
-                        e.currentTarget.style.borderColor = '#FF69B4';
-                        e.currentTarget.style.boxShadow = '0 0 30px rgba(255, 105, 180, 0.4), 0 15px 40px rgba(0,0,0,0.7)';
-                      }}
-                      style={{
-                        position: 'relative',
-                        width: 'clamp(364px, 20.31vw, 546px)',
-                        height: 'clamp(632px, 35.2vw, 946px)',
-                        backgroundColor: 'rgb(20, 20, 25)',
-                        borderRadius: 'clamp(10px, 0.625vw, 16px)',
-                        border: isFemaleHovered ? '3px solid #FF69B4' : '2px solid rgba(255, 105, 180, 0.2)',
-                        boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-                        cursor: genderTransitionPhase === 'idle' ? 'pointer' : 'default',
-                        display: (genderTransitionPhase === 'centerPulse' || genderTransitionPhase === 'fadeOut') && pendingGender === 'male' ? 'none' : 'block',
-                        overflow: 'hidden',
-                        transition: genderTransitionPhase === 'idle' ? 'border-color 0.3s ease, box-shadow 0.3s ease' : 'border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease',
-                        transform: genderTransitionPhase === 'idle' 
-                          ? `perspective(1000px) rotateX(${femaleTilt.x}deg) rotateY(${femaleTilt.y}deg)`
-                          : undefined,
-                        transformStyle: 'preserve-3d',
-                        // Animation based on phase
-                        ...(genderTransitionPhase === 'fadeOther' && pendingGender === 'male' ? {
-                          animation: 'genderCardFadeOut 0.5s ease-out forwards',
-                          pointerEvents: 'none' as const
-                        } : {}),
-                        ...(genderTransitionPhase === 'fadeOther' && pendingGender === 'female' ? {
-                          animation: 'genderCardSlideToLeft 0.5s ease-out forwards'
-                        } : {}),
-                        ...(genderTransitionPhase === 'centerPulse' && pendingGender === 'female' ? {
-                          transform: 'translateX(-200px)',
-                          animation: 'genderCardSpectralPulse 1.2s ease-in-out infinite'
-                        } : {}),
-                        ...(genderTransitionPhase === 'fadeOut' && pendingGender === 'female' ? {
-                          transform: 'translateX(-200px)',
-                          animation: 'genderCardFinalFadeOut 0.6s ease-out forwards'
-                        } : {})
-                      }}
-                    >
-                      {/* Full Card Image */}
-                      <div style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        overflow: 'hidden',
-                      }}>
-                        {/* Tilt-based light reflection on image */}
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background: `radial-gradient(ellipse at ${50 - (femaleTilt.y * 2)}% ${50 - (femaleTilt.x * 2)}%, rgba(255, 255, 255, 0.06) 0%, transparent 50%)`,
-                          pointerEvents: 'none',
-                          zIndex: 3,
-                          opacity: isFemaleHovered ? 1 : 0,
-                          transition: 'opacity 0.4s ease-out',
-                        }} />
-                        <img 
-                          src={`/images/sex/female-${getGenderImageName(confirmedSubrace)}-pfp.png`}
-                          alt="Female"
-                          draggable={false}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            objectPosition: 'center 20%',
-                            pointerEvents: 'none',
-                            userSelect: 'none',
-                          }}
-                        />
-                      </div>
-
-                      {/* Top Title Box */}
-                      <div style={{
-                        position: 'absolute',
-                        top: 'clamp(10px, 0.625vw, 16px)',
-                        left: 'clamp(10px, 0.625vw, 16px)',
-                        right: 'clamp(10px, 0.625vw, 16px)',
-                        padding: 'clamp(8px, 0.52vw, 14px) clamp(12px, 0.83vw, 22px)',
-                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                        borderRadius: 'clamp(6px, 0.42vw, 10px)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        zIndex: 3,
-                        overflow: 'hidden',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}>
-                        {/* Tilt-based light reflection overlay */}
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background: isFemaleHovered ? `radial-gradient(ellipse at ${50 - (femaleTilt.y * 2)}% ${50 - (femaleTilt.x * 2)}%, rgba(255, 255, 255, 0.15) 0%, transparent 60%)` : 'transparent',
-                          opacity: isFemaleHovered ? 1 : 0,
-                          transition: 'opacity 0.4s ease-out',
-                          pointerEvents: 'none',
-                        }} />
-                        <h3 style={{ 
-                          color: '#fff', 
-                          fontSize: 'clamp(14px, 0.9375vw, 24px)', 
-                          fontWeight: 'bold',
-                          textShadow: '0 2px 8px rgba(0,0,0,0.9)',
-                          margin: 0,
-                          flex: 1,
-                          textAlign: 'center',
-                        }}>
-                          Female {selectedRaceObject?.name || 'Character'}
-                        </h3>
-                        <span style={{
-                          color: '#FF69B4',
-                          fontSize: 'clamp(16px, 1.1vw, 28px)',
-                          fontWeight: 'bold',
-                          textShadow: '0 0 8px rgba(255, 105, 180, 0.6)',
-                          marginLeft: 'clamp(8px, 0.5vw, 12px)',
-                        }}>
-                          ♀
-                        </span>
-                      </div>
-
-                      {/* Languages - Below Title */}
-                      {selectedRaceObject?.languages && selectedRaceObject.languages.length > 0 && (
-                        <div style={{
-                          position: 'absolute',
-                          top: 'clamp(50px, 3.02vw, 80px)',
-                          left: 'clamp(10px, 0.625vw, 16px)',
-                          zIndex: 3,
-                          display: 'flex',
-                          gap: 'clamp(3px, 0.2vw, 5px)',
-                          flexWrap: 'wrap',
-                        }}>
-                          {selectedRaceObject.languages.map((lang, i) => {
-                            const langLower = lang.toLowerCase();
-                            let langStyle: { color: string; textShadow?: string; border?: string; boxShadow?: string } = { color: 'rgba(255, 255, 255, 0.9)' };
-                            if (langLower === 'common') langStyle = { color: '#ffffff' };
-                            else if (langLower === 'elvish') langStyle = { color: '#ffd700' };
-                            else if (langLower === 'dwarvish') langStyle = { color: '#ff6b35' };
-                            else if (langLower === 'infernal') langStyle = { color: '#dc2626', textShadow: '0 0 8px #dc2626', border: '1px solid #dc2626', boxShadow: '0 0 8px #dc2626, inset 0 0 4px rgba(220, 38, 38, 0.3)' };
-                            else if (langLower === 'abyssal') langStyle = { color: '#a855f7', textShadow: '0 0 8px #a855f7', border: '1px solid #a855f7', boxShadow: '0 0 8px #a855f7, inset 0 0 4px rgba(168, 85, 247, 0.3)' };
-                            else if (langLower === 'draconic') langStyle = { color: '#dc2626', border: '1px solid #dc2626', boxShadow: '0 0 8px #dc2626' };
-                            else if (langLower === 'celestial') langStyle = { color: '#c0c0c0', textShadow: '0 0 8px #c0c0c0', border: '1px solid #c0c0c0', boxShadow: '0 0 8px #c0c0c0, inset 0 0 4px rgba(192, 192, 192, 0.3)' };
-                            else if (langLower === 'giant') langStyle = { color: '#ffffff', textShadow: '0 0 8px #ffffff', border: '1px solid #ffffff', boxShadow: '0 0 8px #ffffff, inset 0 0 4px rgba(255, 255, 255, 0.3)' };
-                            else if (langLower === 'gnomish') langStyle = { color: '#7dd3fc' };
-                            else if (langLower === 'halfling') langStyle = { color: '#c4b5fd' };
-                            else if (langLower === 'orc' || langLower === 'orcish') langStyle = { color: '#22c55e' };
-                            
-                            return (
-                              <span
-                                key={i}
-                                style={{
-                                  position: 'relative',
-                                  backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                                  border: langStyle.border || '1px solid rgba(255, 255, 255, 0.2)',
-                                  borderRadius: '3px',
-                                  padding: 'clamp(1px, 0.1vw, 3px) clamp(4px, 0.3vw, 8px)',
-                                  fontSize: 'clamp(7px, 0.42vw, 11px)',
-                                  color: langStyle.color,
-                                  textShadow: langStyle.textShadow || 'none',
-                                  boxShadow: langStyle.boxShadow || 'none',
-                                  overflow: 'hidden',
-                                }}
-                              >
-                                {lang}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Bottom Description Box - Female Card */}
-                      <div style={{
-                        position: 'absolute',
-                        bottom: 'clamp(10px, 0.625vw, 16px)',
-                        left: 'clamp(10px, 0.625vw, 16px)',
-                        right: 'clamp(10px, 0.625vw, 16px)',
-                        height: '30%',
-                        padding: 'clamp(8px, 0.52vw, 14px)',
-                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                        borderRadius: 'clamp(6px, 0.42vw, 10px)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        zIndex: 3,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        overflow: 'hidden',
-                      }}>
-                        {/* Tilt-based light reflection overlay */}
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background: isFemaleHovered ? `radial-gradient(ellipse at ${50 - (femaleTilt.y * 2)}% ${50 - (femaleTilt.x * 2)}%, rgba(255, 255, 255, 0.15) 0%, transparent 60%)` : 'transparent',
-                          opacity: isFemaleHovered ? 1 : 0,
-                          transition: 'opacity 0.4s ease-out',
-                          pointerEvents: 'none',
-                        }} />
-                        {/* Traits */}
-                        <div style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: 'clamp(3px, 0.2vw, 5px)',
-                          justifyContent: 'center',
-                          marginBottom: 'clamp(4px, 0.3vw, 8px)',
-                          overflow: 'hidden',
-                          maxHeight: 'clamp(30px, 1.875vw, 50px)',
-                          flexShrink: 0,
-                        }}>
-                          {[...(selectedRaceObject?.traits || []), ...(confirmedSubrace?.traits || [])].map((trait, i) => (
-                            <span 
-                              key={i}
-                              style={{
-                                backgroundColor: 'rgba(255, 107, 53, 0.3)',
-                                border: '1px solid rgba(255, 107, 53, 0.5)',
-                                borderRadius: '3px',
-                                padding: 'clamp(1px, 0.05vw, 2px) clamp(4px, 0.26vw, 7px)',
-                                fontSize: 'clamp(7px, 0.42vw, 11px)',
-                                color: '#ff6b35',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {trait}
-                            </span>
-                          ))}
-                        </div>
-                        
-                        {/* Description - inner box */}
-                        <div style={{
-                          flex: 1,
-                          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                          borderRadius: 'clamp(4px, 0.3vw, 8px)',
-                          padding: 'clamp(6px, 0.42vw, 12px) clamp(8px, 0.52vw, 14px)',
-                          boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.4)',
-                          border: '1px solid rgba(255, 255, 255, 0.08)',
-                          overflow: 'hidden',
-                        }}>
-                          <p style={{ 
-                            color: 'rgba(255, 255, 255, 0.9)', 
-                            fontSize: 'clamp(8px, 0.47vw, 12px)',
-                            lineHeight: '1.4',
-                            textAlign: 'left',
-                            margin: 0,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 4,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}>
-                            {confirmedSubrace?.description || `A ${confirmedSubrace?.name || 'character'} of the ${selectedRaceObject?.name || ''} lineage.`}
-                          </p>
-                        </div>
-
-                        {/* Ability Bonus Row with Size Indicator */}
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          marginTop: 'clamp(4px, 0.3vw, 8px)',
-                          flexShrink: 0,
-                        }}>
-                          {/* Size Indicator - Left */}
-                          <div style={{
-                            display: 'flex',
-                            gap: 'clamp(2px, 0.15vw, 4px)',
-                            alignItems: 'center',
-                          }}>
-                            {(() => {
-                              const sizeStr = selectedRaceObject?.size?.toLowerCase() || '';
-                              const sizes = [
-                                { letter: 'S', color: '#ffd700', match: 'small' },
-                                { letter: 'M', color: '#ff6b35', match: 'medium' },
-                                { letter: 'L', color: '#dc2626', match: 'large' },
-                              ];
-                              return sizes.filter(s => sizeStr.includes(s.match)).map((size) => (
-                                <span key={size.letter} style={{ fontSize: 'clamp(8px, 0.47vw, 12px)', fontWeight: '700', color: size.color, textShadow: `0 0 6px ${size.color}` }}>
-                                  {size.letter}
-                                </span>
-                              ));
-                            })()}
-                          </div>
-                          
-                          {/* Ability Bonus - centered */}
-                          <p style={{ 
-                            color: '#ff6b35', 
-                            fontSize: 'clamp(9px, 0.52vw, 14px)',
-                            fontWeight: '600',
-                            textAlign: 'center',
-                            margin: 0,
-                            flex: 1,
-                          }}>
-                            {confirmedSubrace?.abilityBonus?.replace(/,/g, '  ') || ''}
-                          </p>
-                          
-                          {/* Speed Indicator - Right */}
-                          <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'clamp(1px, 0.1vw, 3px)',
-                          }}>
-                            <span style={{
-                              fontSize: 'clamp(8px, 0.47vw, 12px)',
-                              fontWeight: '700',
-                              color: '#22c55e',
-                              textShadow: '0 0 6px #22c55e',
-                            }}>
-                              {selectedRaceObject?.speed?.replace(/[^0-9]/g, '') || '30'}ft
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    />
                   </div>
                 </>
               )}
 
-              {/* Class Selection */}
+              {/* Class Selection - Left sidebar carousel with right content area */}
               {showClassSelection && (
-                <>
-                  {/* Previous Arrow */}
-                  <button
-                    onClick={handleClassPrev}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    style={{
-                      position: 'absolute',
-                      left: 'clamp(10px, 1vw, 20px)',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      zIndex: 200,
-                      background: 'rgba(0,0,0,0.6)',
-                      border: '2px solid rgba(255,255,255,0.3)',
-                      borderRadius: '50%',
-                      width: 'clamp(40px, 2.6vw, 60px)',
-                      height: 'clamp(40px, 2.6vw, 60px)',
-                      color: '#fff',
-                      fontSize: 'clamp(18px, 1.25vw, 28px)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    ‹
-                  </button>
-
-                  {/* Cards Container */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '0',
-                      left: 'clamp(60px, 4vw, 100px)',
-                      right: 'clamp(60px, 4vw, 100px)',
-                      bottom: '0',
-                      overflow: 'hidden',
-                      animation: 'classCardsSlideIn 0.6s ease-out forwards',
-                      cursor: isClassDragging ? 'grabbing' : 'grab',
-                      userSelect: 'none'
-                    }}
-                    onMouseDown={handleClassMouseDown}
-                    onMouseMove={handleClassMouseMove}
-                    onMouseUp={handleClassMouseUp}
-                    onMouseLeave={handleClassMouseLeave}
-                  >
+                <ClassCarouselSection
+                  classPosition={classPosition}
+                  isClassDragging={isClassDragging}
+                  isClassSpinning={isClassSpinning}
+                  classHasDragged={classHasDragged}
+                  activeClass={activeClass}
+                  activeClassData={activeClassData}
+                  classes={classes}
+                  totalClasses={totalClasses}
+                  confirmedSubrace={confirmedSubrace}
+                  parentRace={selectedRaceObject}
+                  selectedSize={selectedSize}
+                  selectedGender={selectedGender}
+                  isMobile={isMobile}
+                  classConfirmed={classConfirmed}
+                  isGoingBackToClass={isGoingBackToClass}
+                  viewMode={viewMode}
+                  onClassPrev={handleClassPrev}
+                  onClassNext={handleClassNext}
+                  onClassMouseDown={handleClassMouseDown}
+                  onClassMouseMove={handleClassMouseMove}
+                  onClassMouseUp={handleClassMouseUp}
+                  onClassMouseLeave={handleClassCarouselMouseLeave}
+                  onClassWheel={handleClassWheel}
+                  setClassPosition={setClassPosition}
+                  setClassConfirmed={setClassConfirmed}
+                  setSlottedCantrips={setSlottedCantrips}
+                  onRightClickZoomChange={setIsClassCardZooming}
+                  onBackToClassComplete={onBackToClassComplete}
+                  rightContent={classConfirmed ? (
                     <div
                       style={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'stretch',
-                        gap: `${cardGap}px`,
+                        width: '100%',
                         height: '100%',
-                        padding: '20px 0',
-                        transform: `translateX(-${classPosition * totalClassWidth}px)`,
-                        transition: isClassDragging ? 'none' : 'transform 0.4s ease-out'
+                        position: 'relative',
+                        overflow: 'hidden',
                       }}
                     >
-                      {/* Render cards - cycling creates infinite loop illusion */}
-                      {[...Array(classes.length * 5)].map((_, i) => {
-                        const classIndex = ((i % classes.length) + classes.length) % classes.length;
-                        const classInfo = classes[classIndex];
-                        
-                        return (
-                          <div
-                            key={`${classInfo.name}-${i}`}
-                            onClick={() => {
-                              if (!classHasDragged.current) {
-                                console.log('Class selected:', classInfo.name);
+                      {/* CANTRIPS PHASE */}
+                      {(spellSelectionPhase === 'cantrips' || exitingPhase === 'cantrips') && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '20px',
+                            transform: exitingPhase === 'cantrips'
+                              ? (phaseTransitionDirection === 'forward' ? 'translateX(-100%)' : 'translateX(100%)')
+                              : (pendingPhase === 'cantrips' && !showCurrentPhase ? (phaseTransitionDirection === 'forward' ? 'translateX(100%)' : 'translateX(-100%)') : 'translateX(0)'),
+                            opacity: exitingPhase === 'cantrips' ? 0 : 1,
+                            transition: 'transform 0.2s ease-in, opacity 0.2s ease-in',
+                          }}
+                        >
+                          <CantripSelectionSection
+                            cantripsKnown={activeClassData?.cantripsKnown || 0}
+                            slottedCantrips={slottedCantrips}
+                            availableCantrips={availableCantrips}
+                            draggedCantrip={draggedCantrip}
+                            cantripViewMode={cantripViewMode}
+                            cantripDragOffset={cantripDragOffset}
+                            isCantripDragging={isCantripDragging}
+                            cantripCardScale={cantripCardScale}
+                            cantripCardContainerRef={cantripCardContainerRef}
+                            cantripCardContainerEl={cantripCardContainerEl}
+                            cantripCardsWrapperRef={cantripCardsWrapperRef}
+                            setSlottedCantrips={setSlottedCantrips}
+                            setDraggedCantrip={setDraggedCantrip}
+                            setDragPosition={setDragPosition}
+                            setCantripDragOffset={setCantripDragOffset}
+                            setCantripViewMode={setCantripViewMode}
+                            handleCantripDragStart={handleCantripDragStart}
+                            handleCantripDragMove={handleCantripDragMove}
+                            handleCantripDragEnd={handleCantripDragEnd}
+                            activeClassName={activeClass.name}
+                            onConfirm={() => {
+                              const noSpells = (activeClassData?.spellsKnown || 0) === 0;
+                              if (noSpells) {
+                                handlePhaseTransition('background', 'forward');
+                              } else {
+                                const spellsKnown = activeClassData?.spellsKnown || 2;
+                                setSlottedSpells(Array(spellsKnown).fill(null));
+                                handlePhaseTransition('spells', 'forward');
                               }
                             }}
-                            style={{
-                              flex: '0 0 auto',
-                              width: `${cardWidth}px`,
-                              height: '100%',
-                              backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                              borderRadius: 'clamp(10px, 0.83vw, 20px)',
-                              border: '2px solid rgba(255, 255, 255, 0.15)',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              justifyContent: 'flex-end',
-                              padding: 'clamp(16px, 1.25vw, 32px) clamp(8px, 0.625vw, 16px)',
-                              transition: 'border-color 0.3s ease, box-shadow 0.3s ease, background-image 0.3s ease',
-                              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${getClassImagePath(classInfo.name, selectedGender, confirmedSubrace)})`,
-                              backgroundSize: 'cover',
-                              backgroundPosition: 'center'
-                            }}
-                            onMouseEnter={(e) => {
-                              if (!isClassDragging) {
-                                e.currentTarget.style.borderColor = '#ff6b35';
-                                e.currentTarget.style.boxShadow = '0 20px 60px rgba(255, 107, 53, 0.5)';
-                                e.currentTarget.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)), url(${getClassImagePath(classInfo.name, selectedGender, confirmedSubrace)})`;
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-                              e.currentTarget.style.boxShadow = 'none';
-                              e.currentTarget.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${getClassImagePath(classInfo.name, selectedGender, confirmedSubrace)})`;
-                            }}
-                          >
-                            <span style={{
-                              color: '#fff',
-                              fontSize: 'clamp(14px, 0.9375vw, 22px)',
-                              fontWeight: '600',
-                              textAlign: 'center',
-                              textShadow: '0 2px 4px rgba(0,0,0,0.9)',
-                              writingMode: 'horizontal-tb'
-                            }}>
-                              {classInfo.name}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                          />
+                        </div>
+                      )}
 
-                  {/* Next Arrow */}
-                  <button
-                    onClick={handleClassNext}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    style={{
-                      position: 'absolute',
-                      right: 'clamp(10px, 1vw, 20px)',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      zIndex: 200,
-                      background: 'rgba(0,0,0,0.6)',
-                      border: '2px solid rgba(255,255,255,0.3)',
-                      borderRadius: '50%',
-                      width: 'clamp(40px, 2.6vw, 60px)',
-                      height: 'clamp(40px, 2.6vw, 60px)',
-                      color: '#fff',
-                      fontSize: 'clamp(18px, 1.25vw, 28px)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    ›
-                  </button>
-                </>
+                      {/* SPELLS PHASE */}
+                      {(spellSelectionPhase === 'spells' || exitingPhase === 'spells') && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '20px',
+                            transform: exitingPhase === 'spells'
+                              ? (phaseTransitionDirection === 'forward' ? 'translateX(-100%)' : 'translateX(100%)')
+                              : (pendingPhase === 'spells' && !showCurrentPhase ? (phaseTransitionDirection === 'forward' ? 'translateX(100%)' : 'translateX(-100%)') : 'translateX(0)'),
+                            opacity: exitingPhase === 'spells' ? 0 : 1,
+                            transition: 'transform 0.2s ease-out, opacity 0.2s ease-out',
+                          }}
+                        >
+                          <SpellSelectionSection
+                            spellsKnown={activeClassData?.spellsKnown || 2}
+                            slottedSpells={slottedSpells}
+                            availableSpells={availableSpells}
+                            spellDragOffset={spellDragOffset}
+                            isSpellDragging={isSpellDragging}
+                            spellCardsWrapperRef={spellCardsWrapperRef}
+                            setSlottedSpells={setSlottedSpells}
+                            setSpellDragOffset={setSpellDragOffset}
+                            handleSpellDragStart={handleSpellDragStart}
+                            handleSpellDragMove={handleSpellDragMove}
+                            handleSpellDragEnd={handleSpellDragEnd}
+                            onConfirm={() => handlePhaseTransition('background', 'forward')}
+                            activeClassName={activeClass.name}
+                          />
+                        </div>
+                      )}
+
+                      {/* BACKGROUND SELECTION PHASE */}
+                      {(spellSelectionPhase === 'background' || exitingPhase === 'background') && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '20px',
+                            transform: exitingPhase === 'background'
+                              ? (phaseTransitionDirection === 'forward' ? 'translateX(-100%)' : 'translateX(100%)')
+                              : (pendingPhase === 'background' && !showCurrentPhase ? (phaseTransitionDirection === 'forward' ? 'translateX(100%)' : 'translateX(-100%)') : 'translateX(0)'),
+                            opacity: exitingPhase === 'background' ? 0 : 1,
+                            transition: 'transform 0.2s ease-out, opacity 0.2s ease-out',
+                          }}
+                        >
+                          <BackgroundSelection
+                            backgrounds={backgrounds}
+                            backgroundPosition={backgroundPosition}
+                            isBackgroundDragging={isBackgroundDragging}
+                            selectedBackground={selectedBackground}
+                            onDragStart={handleBackgroundDragStart}
+                            onDragMove={handleBackgroundDragMove}
+                            onDragEnd={handleBackgroundDragEnd}
+                            setBackgroundPosition={setBackgroundPosition}
+                            setSelectedBackground={setSelectedBackground}
+                            onConfirm={() => handlePhaseTransition('abilities', 'forward')}
+                          />
+                        </div>
+                      )}
+
+                      {/* ABILITY SCORES SELECTION PHASE */}
+                      {(spellSelectionPhase === 'abilities' || exitingPhase === 'abilities') && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '20px',
+                            transform: exitingPhase === 'abilities'
+                              ? (phaseTransitionDirection === 'forward' ? 'translateX(-100%)' : 'translateX(100%)')
+                              : (pendingPhase === 'abilities' && !showCurrentPhase ? (phaseTransitionDirection === 'forward' ? 'translateX(100%)' : 'translateX(-100%)') : 'translateX(0)'),
+                            opacity: exitingPhase === 'abilities' ? 0 : 1,
+                            transition: 'transform 0.2s ease-out, opacity 0.2s ease-out',
+                          }}
+                        >
+                          <AbilityPointsSelection
+                            abilityMethod={abilityMethod}
+                            abilityScores={abilityScores}
+                            rolledScores={rolledScores}
+                            raceBonuses={raceBonuses}
+                            viewMode={viewMode}
+                            lineageBonuses={lineageBonuses}
+                            onLineageBonusesChange={setLineageBonuses}
+                            onMethodChange={setAbilityMethod}
+                            onScoresChange={setAbilityScores}
+                            onRolledScoresChange={setRolledScores}
+                            onConfirm={() => handlePhaseTransition('skills', 'forward')}
+                          />
+                        </div>
+                      )}
+
+                      {/* SKILLS SELECTION PHASE */}
+                      {(spellSelectionPhase === 'skills' || exitingPhase === 'skills') && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '20px',
+                            transform: exitingPhase === 'skills'
+                              ? (phaseTransitionDirection === 'forward' ? 'translateX(-100%)' : 'translateX(100%)')
+                              : (pendingPhase === 'skills' && !showCurrentPhase ? (phaseTransitionDirection === 'forward' ? 'translateX(100%)' : 'translateX(-100%)') : 'translateX(0)'),
+                            opacity: exitingPhase === 'skills' ? 0 : 1,
+                            transition: 'transform 0.2s ease-out, opacity 0.2s ease-out',
+                          }}
+                        >
+                          <SkillsSelection
+                            backgroundSkills={
+                              selectedBackground 
+                                ? backgrounds.find(b => b.name === selectedBackground)?.skillProficiencies || []
+                                : []
+                            }
+                            raceSkills={[]}
+                            subraceSkills={[]}
+                            classSkills={[]}
+                            skillChoicesAvailable={2}
+                            selectedSkills={selectedSkills}
+                            onSkillsChange={setSelectedSkills}
+                            abilityScores={abilityScores}
+                            lineageBonuses={lineageBonuses}
+                            onConfirm={() => handlePhaseTransition('confirm', 'forward')}
+                          />
+                        </div>
+                      )}
+
+                      {/* CONFIRM CHARACTER PHASE */}
+                      {(spellSelectionPhase === 'confirm' || exitingPhase === 'confirm') && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '20px',
+                            transform: exitingPhase === 'confirm'
+                              ? (phaseTransitionDirection === 'forward' ? 'translateX(-100%)' : 'translateX(100%)')
+                              : (pendingPhase === 'confirm' && !showCurrentPhase ? (phaseTransitionDirection === 'forward' ? 'translateX(100%)' : 'translateX(-100%)') : 'translateX(0)'),
+                            opacity: exitingPhase === 'confirm' ? 0 : 1,
+                            transition: 'transform 0.2s ease-out, opacity 0.2s ease-out',
+                          }}
+                        >
+                          <ConfirmCharacter
+                            characterName={characterName}
+                            age={characterAge}
+                            race={filteredSubraces[selectedSubraceIndex]
+                              ? `${filteredSubraces[selectedSubraceIndex].name} ${selectedRaceObject?.name || ''}`
+                              : selectedRaceObject?.name || ''
+                            }
+                            className={activeClass?.name || ''}
+                            background={selectedBackground || ''}
+                            size={selectedRaceObject?.size || 'Medium'}
+                            onNameChange={setCharacterName}
+                            onAgeChange={setCharacterAge}
+                            onConfirm={() => {
+                              console.log('Character confirmed!');
+                              // TODO: Save character and redirect
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : undefined}
+                />
               )}
               
               {/* CSS Animation for class cards */}
@@ -1973,7 +1603,57 @@ export default function CharacterForgePage() {
             viewMode={viewMode}
             onBack={
               showClassSelection 
-                ? handleBackToRaceSelection 
+                ? (classConfirmed 
+                    ? (spellSelectionPhase === 'confirm'
+                        ? () => {
+                            // Go back to skills
+                            handlePhaseTransition('skills', 'backward');
+                          }
+                        : spellSelectionPhase === 'skills'
+                        ? () => {
+                            // Go back to abilities
+                            handlePhaseTransition('abilities', 'backward');
+                            setSelectedSkills([]);
+                          }
+                        : spellSelectionPhase === 'abilities'
+                          ? () => {
+                              // Go back to background
+                              handlePhaseTransition('background', 'backward');
+                              setAbilityMethod(null);
+                              setAbilityScores(DEFAULT_ABILITY_SCORES);
+                              setRolledScores([]);
+                              setLineageBonuses({});
+                            }
+                          : spellSelectionPhase === 'background'
+                            ? () => {
+                                // Go back to spells if class has spells, else to cantrips
+                                if ((activeClassData?.spellsKnown || 0) > 0) {
+                                  handlePhaseTransition('spells', 'backward');
+                                  setSelectedBackground(null);
+                                } else if ((activeClassData?.cantripsKnown || 0) > 0) {
+                                  handlePhaseTransition('cantrips', 'backward');
+                                  setSelectedBackground(null);
+                                } else {
+                                  // No spells or cantrips, go back to class selection with animation
+                                  handleBackToClass();
+                                  setSpellSelectionPhase('cantrips');
+                                  setSelectedBackground(null);
+                                }
+                              }
+                            : spellSelectionPhase === 'spells'
+                              ? () => {
+                                  handlePhaseTransition('cantrips', 'backward');
+                                  setSlottedSpells([]);
+                                  setSpellDragOffset(0);
+                                }
+                              : () => {
+                                  // Go back to class selection with animation
+                                  handleBackToClass();
+                                  setSlottedCantrips([]);
+                                  setCantripDragOffset(0);
+                                  setSpellSelectionPhase('cantrips');
+                                })
+                    : handleBackToRaceSelection)
                 : showGenderSelection && genderTransitionPhase === 'idle'
                   ? handleBackToGenderSelection
                   : selectionAnimating && !showClassSelection && !showGenderSelection && !isTransitioningToClass
@@ -1982,7 +1662,19 @@ export default function CharacterForgePage() {
             }
             backLabel={
               showClassSelection 
-                ? 'Back to Gender' 
+                ? (classConfirmed 
+                    ? (spellSelectionPhase === 'confirm'
+                        ? 'Back to Skills'
+                        : spellSelectionPhase === 'skills'
+                        ? 'Back to Abilities'
+                        : spellSelectionPhase === 'abilities'
+                          ? 'Back to Background'
+                          : spellSelectionPhase === 'background' 
+                            ? 'Back to Spells' 
+                            : spellSelectionPhase === 'spells' 
+                              ? 'Back to Cantrips' 
+                              : 'Back to Class')
+                    : 'Back to Gender')
                 : showGenderSelection 
                   ? `Back to ${viewMode === 'lineage' ? 'Lineages' : 'Bloodlines'}`
                   : 'Back to Races'
@@ -2000,7 +1692,41 @@ export default function CharacterForgePage() {
         <LineageInfoModal
           isOpen={showLineageInfoModal}
           onClose={() => setShowLineageInfoModal(false)}
+          raceName={selectedRaceObject?.name || 'tiefling'}
         />
+
+        {/* Floating Drag Preview for Cantrip */}
+        {draggedCantrip && dragPosition && (() => {
+          const cantripData = availableCantrips.find(c => c.id === draggedCantrip);
+          if (!cantripData) return null;
+          return (
+            <div
+              style={{
+                position: 'fixed',
+                left: dragPosition.x,
+                top: dragPosition.y,
+                transform: `translate(-50%, -50%) scale(${dragPreviewScale})`,
+                transformOrigin: 'center center',
+                pointerEvents: 'none',
+                zIndex: 10000,
+                filter: 'drop-shadow(0 10px 30px rgba(0,0,0,0.5))',
+              }}
+            >
+              <CantripCard
+                name={cantripData.name}
+                school={cantripData.school}
+                description={cantripData.description}
+                castingTime={cantripData.castingTime}
+                range={cantripData.range}
+                duration={cantripData.duration}
+                components={cantripData.components}
+                material={cantripData.material}
+                element={cantripData.element}
+                ritual={cantripData.ritual}
+              />
+            </div>
+          );
+        })()}
       </main>
     </div>
   );

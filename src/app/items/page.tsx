@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
+import { itemsApi } from '@/utils/api';
 
 interface Item {
   name: string;
@@ -23,10 +24,22 @@ export default function ItemsPage() {
 
   // Load items data on mount
   useEffect(() => {
-    fetch('/data/items.json')
-      .then(response => response.json())
-      .then(data => {
-        setItemsByCategory(data);
+    itemsApi.getAll()
+      .then((data: any[]) => {
+        // Group items by category
+        const grouped: ItemsByCategory = {};
+        data.forEach(item => {
+          const category = item.category || 'Miscellaneous';
+          if (!grouped[category]) {
+            grouped[category] = [];
+          }
+          grouped[category].push({
+            name: item.name,
+            description: item.description,
+            game: item.game,
+          });
+        });
+        setItemsByCategory(grouped);
         setLoading(false);
       })
       .catch(error => {

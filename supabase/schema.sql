@@ -582,3 +582,72 @@ BEGIN
     RAISE NOTICE 'ruleset column already exists';
   END IF;
 END $$;
+
+
+-- =============================================
+-- STANDALONE MAPS TABLE
+-- Maps not tied to a specific campaign
+-- =============================================
+CREATE TABLE IF NOT EXISTS maps (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  owner_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('city', 'town', 'wilderness', 'cave', 'dungeon', 'building')),
+  description TEXT,
+  image_url TEXT, -- Preview/thumbnail image
+  map_data JSONB DEFAULT '{}'::jsonb, -- Stores grid, terrain, lights, tokens, etc.
+  grid_type TEXT DEFAULT 'hexagons' CHECK (grid_type IN ('none', 'squares', 'hexagons')),
+  grid_scale INTEGER DEFAULT 50,
+  feet_per_cell INTEGER DEFAULT 5,
+  width INTEGER,
+  height INTEGER,
+  is_public BOOLEAN DEFAULT false,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Enable Row Level Security
+ALTER TABLE maps ENABLE ROW LEVEL SECURITY;
+
+-- Index for faster lookups
+CREATE INDEX IF NOT EXISTS maps_owner_idx ON maps (owner_id);
+CREATE INDEX IF NOT EXISTS maps_type_idx ON maps (type);
+
+-- Drop existing policies if they exist
+DROP POLICY IF EXISTS "Users can view their own maps" ON maps;
+DROP POLICY IF EXISTS "Users can view public maps" ON maps;
+DROP POLICY IF EXISTS "Users can create their own maps" ON maps;
+DROP POLICY IF EXISTS "Users can update their own maps" ON maps;
+DROP POLICY IF EXISTS "Users can delete their own maps" ON maps;
+
+-- Users can view their own maps
+CREATE POLICY "Users can view their own maps" 
+  ON maps FOR SELECT 
+  USING (owner_id = auth.uid());
+
+-- Users can view public maps
+CREATE POLICY "Users can view public maps" 
+  ON maps FOR SELECT 
+  USING (is_public = true);
+
+-- Users can create their own maps
+CREATE POLICY "Users can create their own maps" 
+  ON maps FOR INSERT 
+  WITH CHECK (owner_id = auth.uid());
+
+-- Users can update their own maps
+CREATE POLICY "Users can update their own maps" 
+  ON maps FOR UPDATE 
+  USING (owner_id = auth.uid());
+
+-- Users can delete their own maps
+CREATE POLICY "Users can delete their own maps" 
+  ON maps FOR DELETE 
+  USING (owner_id = auth.uid());
+
+-- Trigger to auto-update updated_at
+DROP TRIGGER IF EXISTS update_maps_updated_at ON maps;
+CREATE TRIGGER update_maps_updated_at
+  BEFORE UPDATE ON maps
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();

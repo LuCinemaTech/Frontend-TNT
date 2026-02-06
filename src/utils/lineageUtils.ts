@@ -5,8 +5,11 @@ import { SubRace } from '@/types/characterForge';
 // Get lineage name from subrace (extracts the lineage/legacy type)
 // If includeRace is true, returns "Infernal Tiefling" instead of just "Infernal"
 export const getLineageName = (subrace: SubRace, includeRace: boolean = true): string => {
+  // Handle undefined/null subrace
+  if (!subrace) return '';
+  
   // Check traits for legacy/lineage indicators
-  const legacyTrait = subrace.traits.find(t => 
+  const legacyTrait = subrace.traits?.find(t => 
     t.toLowerCase().includes('legacy') || 
     t.toLowerCase().includes('lineage')
   );
@@ -74,6 +77,13 @@ export const getLineageName = (subrace: SubRace, includeRace: boolean = true): s
 
 // Get lore and history for lineage/bloodline
 export const getLineageLore = (subrace: SubRace) => {
+  if (!subrace) {
+    return {
+      history: 'The origins of this bloodline are shrouded in mystery, lost to the ages or deliberately hidden by those who bore it. Scholars continue to search ancient texts for clues about these enigmatic beings.',
+      characteristics: 'Members of this lineage display unique traits that set them apart from others of their kind. Their abilities and appearance reflect a heritage that defies easy categorization.'
+    };
+  }
+  
   const lineageName = getLineageName(subrace).toLowerCase();
   
   const loreData: Record<string, { history: string; characteristics: string }> = {

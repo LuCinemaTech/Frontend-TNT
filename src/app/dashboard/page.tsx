@@ -6,8 +6,10 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/layout/Sidebar'
 import { NewCampaignModal, CampaignTab } from '@/components/campaign'
 import { CharacterTab } from '@/components/character'
+import { CreateNewMapModal, MapCard, MapType } from '@/components/maps'
 import { useGame } from '@/context/GameContext'
 import { Campaign } from '@/types/campaign'
+import { Map } from '@/types/map'
 
 type ContentTab = 'campaigns' | 'maps' | 'guilds' | 'characters' | 'creatures' | 'spells' | 'items'
 
@@ -39,10 +41,31 @@ export default function DashboardPage() {
   const [isGameMaster, setIsGameMaster] = useState(false)
   const [gmLoaded, setGmLoaded] = useState(false)
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showCreateMapModal, setShowCreateMapModal] = useState(false)
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
+  const [maps, setMaps] = useState<Map[]>([])
   const [loadingCampaigns, setLoadingCampaigns] = useState(false)
   const { selectedGame } = useGame()
   const router = useRouter()
+
+  // Handle map creation
+  const handleCreateMap = (mapData: { name: string; type: MapType }) => {
+    // Create a new map object
+    const newMap: Map = {
+      id: `map-${Date.now()}`,
+      name: mapData.name,
+      type: mapData.type,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      owner_id: user?.id || '',
+    }
+    
+    // Add to maps state
+    setMaps(prev => [newMap, ...prev])
+    
+    // Navigate to environment forge with map data
+    router.push(`/environment-forge?mapId=${newMap.id}&mapName=${encodeURIComponent(newMap.name)}&mapType=${newMap.type}`)
+  }
 
   // Load GM mode from localStorage on mount
   useEffect(() => {
@@ -163,6 +186,44 @@ export default function DashboardPage() {
     checkUser()
   }, [router])
 
+  // Load maps from localStorage
+  useEffect(() => {
+    const loadMapsFromStorage = () => {
+      const savedMaps: Map[] = [];
+      
+      // Iterate through localStorage to find all saved maps
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('battlemap_')) {
+          try {
+            const mapData = JSON.parse(localStorage.getItem(key) || '{}');
+            // Extract map name from storage key (battlemap_map_name -> map name)
+            const mapName = key.replace('battlemap_', '').replace(/_/g, ' ');
+            
+            savedMaps.push({
+              id: key,
+              name: mapName.charAt(0).toUpperCase() + mapName.slice(1), // Capitalize first letter
+              type: (mapData.mapType as MapType) || 'dungeon',
+              created_at: mapData.savedAt || new Date().toISOString(),
+              updated_at: mapData.savedAt || new Date().toISOString(),
+              owner_id: user?.id || '',
+            });
+          } catch (e) {
+            console.error('Error parsing map data:', key, e);
+          }
+        }
+      }
+      
+      // Sort by updated date (newest first)
+      savedMaps.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+      setMaps(savedMaps);
+    };
+    
+    if (typeof window !== 'undefined') {
+      loadMapsFromStorage();
+    }
+  }, [user]);
+
   if (loading || !gmLoaded) {
     return (
       <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center' }}>
@@ -207,14 +268,19 @@ export default function DashboardPage() {
         {/* Content Area */}
         <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           {/* Tabs */}
-          <div style={{
-            display: 'flex',
-            gap: '0',
-            alignItems: 'flex-end',
-            marginBottom: '0',
-            overflowX: 'auto',
-            flexShrink: 0,
-          }}>
+          <div 
+            className="no-scrollbar"
+            style={{
+              display: 'flex',
+              gap: '0',
+              alignItems: 'flex-end',
+              marginBottom: '0',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              flexShrink: 0,
+              height: '52px', // Fixed height to prevent content shift when tab sizes change
+            }}
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -222,7 +288,13 @@ export default function DashboardPage() {
                 style={{
                   padding: activeTab === tab.id ? '16px 28px' : '12px 20px',
                   borderRadius: '12px 12px 0 0',
-                  border: activeTab === tab.id 
+                  borderTop: activeTab === tab.id 
+                    ? '1px solid rgba(255, 255, 255, 0.15)' 
+                    : '1px solid transparent',
+                  borderLeft: activeTab === tab.id 
+                    ? '1px solid rgba(255, 255, 255, 0.15)' 
+                    : '1px solid transparent',
+                  borderRight: activeTab === tab.id 
                     ? '1px solid rgba(255, 255, 255, 0.15)' 
                     : '1px solid transparent',
                   borderBottom: 'none',
@@ -284,8 +356,101 @@ export default function DashboardPage() {
               />
             )}
 
+            {/* Maps Tab */}
+            {activeTab === 'maps' && (
+              <div style={{
+                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                borderRadius: '0 12px 12px 12px',
+                padding: '24px',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: 0,
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderTop: '1px solid rgba(255, 255, 255, 0.15)',
+              }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                }}>
+                  <h2 style={{ fontSize: '24px', fontWeight: '600', color: 'white' }}>
+                    My Maps
+                  </h2>
+                  <button
+                    onClick={() => setShowCreateMapModal(true)}
+                    style={{
+                      padding: '10px 20px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                      color: 'white',
+                      fontSize: '14px',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      transition: 'transform 0.2s, box-shadow 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)'
+                      e.currentTarget.style.boxShadow = '0 4px 12px rgba(245, 158, 11, 0.4)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)'
+                      e.currentTarget.style.boxShadow = 'none'
+                    }}
+                  >
+                    <span>+</span>
+                    Create New
+                  </button>
+                </div>
+                
+                {maps.length > 0 ? (
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                    gap: '20px',
+                    overflowY: 'auto',
+                    alignContent: 'start',
+                  }}>
+                    {maps.map((map) => (
+                      <MapCard
+                        key={map.id}
+                        map={map}
+                        onClick={() => router.push(`/environment-forge?mapId=${map.id}&mapName=${encodeURIComponent(map.name)}&mapType=${map.type}`)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flex: 1,
+                    color: 'rgba(255, 255, 255, 0.5)',
+                  }}>
+                    <div style={{ fontSize: '64px', marginBottom: '16px', opacity: 0.5 }}>
+                      🧭
+                    </div>
+                    <p style={{ fontSize: '18px', marginBottom: '8px' }}>
+                      No maps yet
+                    </p>
+                    <p style={{ fontSize: '14px' }}>
+                      Create your first map to get started!
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Other Tabs - Generic Content */}
-            {activeTab !== 'campaigns' && activeTab !== 'characters' && (
+            {activeTab !== 'campaigns' && activeTab !== 'characters' && activeTab !== 'maps' && (
               <div style={{
                 backgroundColor: 'rgba(0, 0, 0, 0.7)',
                 backdropFilter: 'blur(12px)',
@@ -309,6 +474,11 @@ export default function DashboardPage() {
                   My {tabs.find(t => t.id === activeTab)?.label}
                 </h2>
                 <button
+                  onClick={() => {
+                    if (activeTab === 'maps') {
+                      setShowCreateMapModal(true)
+                    }
+                  }}
                   style={{
                     padding: '10px 20px',
                     borderRadius: '8px',
@@ -392,6 +562,13 @@ export default function DashboardPage() {
         onCreated={fetchCampaigns}
         selectedGame={selectedGame}
         userId={user?.id}
+      />
+
+      {/* Map Create Modal */}
+      <CreateNewMapModal
+        isOpen={showCreateMapModal}
+        onClose={() => setShowCreateMapModal(false)}
+        onCreated={handleCreateMap}
       />
     </div>
   )
